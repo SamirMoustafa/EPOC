@@ -1,0 +1,480 @@
+warning: The `extra-build-dependencies` option is experimental and may change without warning. Pass `--preview-features extra-build-dependencies` to disable this warning.
+dataset=gauss_2d  data_seed=0  methods=kmeans,minibatch_kmeans,dp_means,dc_dp_means,p_dp_means,pdc_dp_means,dace,dace_pdc_dp_means,minibatch_pdc_dp_means,online,gemm_epoc  n_lambda=12  reruns=0,1,2,3,4,5,6,7,8,9  method_timeout=3.0h
+=== kmeans ===
+kmeans grid (4 configs, train_fraction=1) ...
+kmeans {'n_clusters': 50, 'random_state': 42, 'n_init': 5, 'max_iter': 50} -> val NMI=0.8737 K=50 (9284ms)
+kmeans {'n_clusters': 50, 'random_state': 42, 'n_init': 5, 'max_iter': 100} -> val NMI=0.8737 K=50 (7504ms)
+kmeans {'n_clusters': 50, 'random_state': 42, 'n_init': 10, 'max_iter': 50} -> val NMI=0.8737 K=50 (14545ms)
+kmeans {'n_clusters': 50, 'random_state': 42, 'n_init': 10, 'max_iter': 100} -> val NMI=0.8737 K=50 (14336ms)
+--- kmeans reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8731 K=50 (7315ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8697 K=50 (7219ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8755 K=50 (7347ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8680 K=50 (7209ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8690 K=50 (7347ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8793 K=50 (7659ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8782 K=50 (7600ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8756 K=50 (7434ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8727 K=50 (7280ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8706 K=50 (7320ms)
+=== minibatch_kmeans ===
+minibatch_kmeans grid (3 configs, train_fraction=1) ...
+minibatch_kmeans {'n_clusters': 50, 'max_iter': 50, 'n_init': 5, 'random_state': 42, 'batch_size': 512} -> val NMI=0.8646 K=50 (1370ms)
+minibatch_kmeans {'n_clusters': 50, 'max_iter': 50, 'n_init': 5, 'random_state': 42, 'batch_size': 1024} -> val NMI=0.8742 K=50 (448ms)
+minibatch_kmeans {'n_clusters': 50, 'max_iter': 50, 'n_init': 5, 'random_state': 42, 'batch_size': 2048} -> val NMI=0.8738 K=50 (801ms)
+--- minibatch_kmeans reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8721 K=50 (414ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8745 K=50 (638ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8699 K=50 (390ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8759 K=50 (466ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8734 K=50 (563ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8656 K=50 (630ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8710 K=50 (508ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8633 K=50 (336ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8683 K=50 (642ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8750 K=50 (485ms)
+=== dp_means ===
+dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.1} -> val NMI=0.8622 K=76 (5091ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.16187677556400662} -> val NMI=0.8869 K=51 (4144ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.26204090466999763} -> val NMI=0.9025 K=34 (2699ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.42418336713854454} -> val NMI=0.8619 K=23 (2398ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.686654357202708} -> val NMI=0.8031 K=17 (2442ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 1.1115339327095} -> val NMI=0.7577 K=14 (2448ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 1.799315289569933} -> val NMI=0.7192 K=10 (2536ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 2.9126735729859763} -> val NMI=0.6361 K=7 (2468ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 4.714942062654641} -> val NMI=0.5756 K=6 (2285ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 7.632396180736398} -> val NMI=0.4583 K=4 (2149ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 12.355076835646472} -> val NMI=0.2998 K=2 (2172ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (1989ms)
+dp_means λ-rescore (3 configs, train_fraction=1) ...
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.26204090466999763} -> val NMI=0.8833 K=34 (12468ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.16187677556400662} -> val NMI=0.8854 K=57 (19004ms)
+dp_means {'random_state': 42, 'max_iter': 50, 'permute_order': True, 'lambda_': 0.1} -> val NMI=0.8289 K=103 (24413ms)
+dp_means polish (4 configs, train_fraction=1) ...
+dp_means {'random_state': 42, 'lambda_': 0.16187677556400662, 'max_iter': 50, 'permute_order': True} -> val NMI=0.8854 K=57 (18766ms)
+dp_means {'random_state': 42, 'lambda_': 0.16187677556400662, 'max_iter': 50, 'permute_order': False} -> val NMI=0.8839 K=58 (14247ms)
+dp_means {'random_state': 42, 'lambda_': 0.16187677556400662, 'max_iter': 100, 'permute_order': True} -> val NMI=0.8836 K=60 (32899ms)
+dp_means {'random_state': 42, 'lambda_': 0.16187677556400662, 'max_iter': 100, 'permute_order': False} -> val NMI=0.8822 K=60 (23351ms)
+--- dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8814 K=58 (18978ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8814 K=59 (20130ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8813 K=57 (19386ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8778 K=56 (19363ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8810 K=57 (18838ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8831 K=57 (19669ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8762 K=56 (19471ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8821 K=56 (19467ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8805 K=58 (19778ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8786 K=59 (19867ms)
+=== dc_dp_means ===
+dc_dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+dc_dp_means {'max_iter': 50, 'lambda_': 0.1} -> val NMI=0.8906 K=51 (4914ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.16187677556400662} -> val NMI=0.8985 K=43 (4253ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.26204090466999763} -> val NMI=0.8781 K=28 (3306ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.42418336713854454} -> val NMI=0.8284 K=20 (2532ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.686654357202708} -> val NMI=0.7814 K=15 (2305ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 1.1115339327095} -> val NMI=0.6952 K=10 (2156ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 1.799315289569933} -> val NMI=0.6953 K=10 (2224ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 2.9126735729859763} -> val NMI=0.6364 K=7 (2067ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 4.714942062654641} -> val NMI=0.6035 K=6 (2178ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 7.632396180736398} -> val NMI=0.4594 K=4 (2070ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 12.355076835646472} -> val NMI=0.2998 K=2 (2078ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (2049ms)
+dc_dp_means λ-rescore (3 configs, train_fraction=1) ...
+dc_dp_means {'max_iter': 50, 'lambda_': 0.16187677556400662} -> val NMI=0.8952 K=47 (15239ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.1} -> val NMI=0.8924 K=51 (15086ms)
+dc_dp_means {'max_iter': 50, 'lambda_': 0.26204090466999763} -> val NMI=0.8809 K=32 (13144ms)
+dc_dp_means polish (2 configs, train_fraction=1) ...
+dc_dp_means {'lambda_': 0.16187677556400662, 'max_iter': 50} -> val NMI=0.8952 K=47 (15015ms)
+dc_dp_means {'lambda_': 0.16187677556400662, 'max_iter': 100} -> val NMI=0.8874 K=52 (24099ms)
+--- dc_dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8943 K=47 (15394ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8943 K=47 (15401ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8943 K=47 (15081ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8943 K=47 (15228ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8943 K=47 (15344ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8943 K=47 (15447ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8943 K=47 (15446ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8943 K=47 (15377ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8943 K=47 (15000ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8943 K=47 (14967ms)
+=== p_dp_means ===
+p_dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.1} -> val NMI=0.8653 K=64 (2669ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.16187677556400662} -> val NMI=0.8875 K=48 (2398ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.26204090466999763} -> val NMI=0.8698 K=32 (2202ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.42418336713854454} -> val NMI=0.8294 K=23 (2146ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.686654357202708} -> val NMI=0.8020 K=17 (2036ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 1.1115339327095} -> val NMI=0.7317 K=13 (1946ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 1.799315289569933} -> val NMI=0.6812 K=10 (1973ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 2.9126735729859763} -> val NMI=0.5373 K=6 (2047ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 4.714942062654641} -> val NMI=0.5114 K=5 (1951ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 7.632396180736398} -> val NMI=0.2917 K=3 (1939ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 12.355076835646472} -> val NMI=0.2489 K=2 (2129ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (1933ms)
+p_dp_means λ-rescore (3 configs, train_fraction=1) ...
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.16187677556400662} -> val NMI=0.8880 K=50 (7071ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.26204090466999763} -> val NMI=0.8502 K=34 (6825ms)
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.1} -> val NMI=0.8635 K=77 (8268ms)
+p_dp_means polish (1 configs, train_fraction=1) ...
+p_dp_means {'processes': 1, 'max_iter': 3, 'lambda_': 0.16187677556400662} -> val NMI=0.8880 K=50 (7192ms)
+--- p_dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8857 K=50 (6856ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8857 K=50 (7000ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8857 K=50 (7890ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8857 K=50 (7522ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8857 K=50 (7176ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8857 K=50 (7001ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8857 K=50 (7054ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8857 K=50 (7014ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8857 K=50 (7279ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8857 K=50 (7076ms)
+=== pdc_dp_means ===
+pdc_dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.1} -> val NMI=0.8906 K=51 (7068ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.16187677556400662} -> val NMI=0.8985 K=43 (8005ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.26204090466999763} -> val NMI=0.8786 K=28 (7073ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.42418336713854454} -> val NMI=0.8391 K=21 (6177ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.686654357202708} -> val NMI=0.7814 K=15 (5406ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 1.1115339327095} -> val NMI=0.6956 K=10 (5505ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 1.799315289569933} -> val NMI=0.6956 K=10 (5515ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 2.9126735729859763} -> val NMI=0.6362 K=7 (5587ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 4.714942062654641} -> val NMI=0.6032 K=6 (5604ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 7.632396180736398} -> val NMI=0.4583 K=4 (5345ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 12.355076835646472} -> val NMI=0.2998 K=2 (5307ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (5321ms)
+pdc_dp_means λ-rescore (3 configs, train_fraction=1) ...
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.16187677556400662} -> val NMI=0.8952 K=47 (28416ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.1} -> val NMI=0.8923 K=51 (26990ms)
+pdc_dp_means {'n_init': 5, 'max_iter': 50, 'lambda_': 0.26204090466999763} -> val NMI=0.8729 K=31 (26195ms)
+pdc_dp_means polish (2 configs, train_fraction=1) ...
+pdc_dp_means {'n_init': 5, 'lambda_': 0.16187677556400662, 'max_iter': 50} -> val NMI=0.8952 K=47 (28413ms)
+pdc_dp_means {'n_init': 5, 'lambda_': 0.16187677556400662, 'max_iter': 100} -> val NMI=0.8869 K=53 (43026ms)
+--- pdc_dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8943 K=47 (28167ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8943 K=47 (27953ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8942 K=47 (27315ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8942 K=47 (27534ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8942 K=47 (27762ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8943 K=47 (28063ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8943 K=47 (28448ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8942 K=47 (28560ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8942 K=47 (27990ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8943 K=47 (28608ms)
+=== dace ===
+dace λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.1} -> val NMI=0.8310 K=99 (7266ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.16187677556400662} -> val NMI=0.8519 K=70 (7089ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8795 K=43 (6625ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.42418336713854454} -> val NMI=0.8614 K=29 (6346ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.686654357202708} -> val NMI=0.8368 K=22 (6594ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 1.1115339327095} -> val NMI=0.7945 K=17 (6547ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 1.799315289569933} -> val NMI=0.7701 K=15 (6396ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 2.9126735729859763} -> val NMI=0.7187 K=11 (6439ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 4.714942062654641} -> val NMI=0.5863 K=6 (6589ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 7.632396180736398} -> val NMI=0.5863 K=6 (6474ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 12.355076835646472} -> val NMI=0.5843 K=5 (6808ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 20.0} -> val NMI=0.5050 K=4 (6611ms)
+dace λ-rescore (3 configs, train_fraction=1) ...
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8769 K=46 (25560ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.42418336713854454} -> val NMI=0.8494 K=30 (24405ms)
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.16187677556400662} -> val NMI=0.8763 K=64 (25614ms)
+dace polish (1 configs, train_fraction=1) ...
+dace {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8769 K=46 (25651ms)
+--- dace reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8758 K=46 (25251ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8758 K=46 (24967ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8758 K=46 (25455ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8758 K=46 (25560ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8758 K=46 (24550ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8758 K=46 (25625ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8758 K=46 (25634ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8758 K=46 (26128ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8758 K=46 (24733ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8758 K=46 (25020ms)
+=== dace_pdc_dp_means ===
+dace_pdc_dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.1} -> val NMI=0.8382 K=89 (6590ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.16187677556400662} -> val NMI=0.8594 K=64 (6459ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8817 K=40 (6511ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.42418336713854454} -> val NMI=0.8463 K=28 (6484ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.686654357202708} -> val NMI=0.8202 K=20 (6442ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 1.1115339327095} -> val NMI=0.7858 K=17 (6326ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 1.799315289569933} -> val NMI=0.7444 K=14 (6429ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 2.9126735729859763} -> val NMI=0.6931 K=10 (6039ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 4.714942062654641} -> val NMI=0.5863 K=6 (6111ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 7.632396180736398} -> val NMI=0.5863 K=6 (6520ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 12.355076835646472} -> val NMI=0.5863 K=6 (6359ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 20.0} -> val NMI=0.5050 K=4 (6180ms)
+dace_pdc_dp_means λ-rescore (3 configs, train_fraction=1) ...
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8742 K=40 (24530ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.16187677556400662} -> val NMI=0.8732 K=58 (25594ms)
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.42418336713854454} -> val NMI=0.8381 K=24 (24433ms)
+dace_pdc_dp_means polish (1 configs, train_fraction=1) ...
+dace_pdc_dp_means {'processes': 4, 'max_iter': 100, 'lambda_': 0.26204090466999763} -> val NMI=0.8742 K=40 (25225ms)
+--- dace_pdc_dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8719 K=40 (24988ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8730 K=41 (24421ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8723 K=42 (25497ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8832 K=39 (25297ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8822 K=41 (24918ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8723 K=42 (24927ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8826 K=40 (24776ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8723 K=42 (24902ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8822 K=41 (25419ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8832 K=39 (25670ms)
+=== minibatch_pdc_dp_means ===
+minibatch_pdc_dp_means λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.1} -> val NMI=0.8780 K=60 (2405ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.16187677556400662} -> val NMI=0.8910 K=45 (2447ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.26204090466999763} -> val NMI=0.8636 K=29 (2284ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.42418336713854454} -> val NMI=0.8435 K=22 (2314ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.686654357202708} -> val NMI=0.7754 K=15 (2315ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 1.1115339327095} -> val NMI=0.7346 K=12 (2387ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 1.799315289569933} -> val NMI=0.6804 K=9 (2402ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 2.9126735729859763} -> val NMI=0.6255 K=7 (2354ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 4.714942062654641} -> val NMI=0.5637 K=6 (2357ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 7.632396180736398} -> val NMI=0.4615 K=4 (2314ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 12.355076835646472} -> val NMI=0.3003 K=2 (2300ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 20.0} -> val NMI=0.3003 K=2 (2283ms)
+minibatch_pdc_dp_means λ-rescore (3 configs, train_fraction=1) ...
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.16187677556400662} -> val NMI=0.8897 K=46 (6964ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.1} -> val NMI=0.8616 K=76 (7453ms)
+minibatch_pdc_dp_means {'n_init': 1, 'max_iter': 50, 'batch_size': 1024, 'lambda_': 0.26204090466999763} -> val NMI=0.8787 K=33 (6851ms)
+minibatch_pdc_dp_means polish (6 configs, train_fraction=1) ...
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 512, 'max_iter': 50} -> val NMI=0.8860 K=47 (8092ms)
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 512, 'max_iter': 100} -> val NMI=0.8860 K=47 (8104ms)
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 1024, 'max_iter': 50} -> val NMI=0.8897 K=46 (6955ms)
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 1024, 'max_iter': 100} -> val NMI=0.8897 K=46 (7152ms)
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 2048, 'max_iter': 50} -> val NMI=0.8915 K=50 (6799ms)
+minibatch_pdc_dp_means {'n_init': 1, 'lambda_': 0.16187677556400662, 'batch_size': 2048, 'max_iter': 100} -> val NMI=0.8915 K=50 (6687ms)
+--- minibatch_pdc_dp_means reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8884 K=50 (6734ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8884 K=50 (7080ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8884 K=50 (6686ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8884 K=50 (6570ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8884 K=50 (6564ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8884 K=50 (6529ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8884 K=50 (6492ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8884 K=50 (6768ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8884 K=50 (6726ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8884 K=50 (6823ms)
+=== online ===
+online λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.1} -> val NMI=0.8778 K=64 (2128ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.16187677556400662} -> val NMI=0.8960 K=46 (2109ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.26204090466999763} -> val NMI=0.8704 K=31 (2505ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.42418336713854454} -> val NMI=0.8321 K=23 (2126ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.686654357202708} -> val NMI=0.7779 K=16 (2118ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 1.1115339327095} -> val NMI=0.7237 K=12 (2089ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 1.799315289569933} -> val NMI=0.6942 K=9 (2115ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 2.9126735729859763} -> val NMI=0.6343 K=7 (2219ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 4.714942062654641} -> val NMI=0.5110 K=5 (2102ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 7.632396180736398} -> val NMI=0.4609 K=4 (2119ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 12.355076835646472} -> val NMI=0.3048 K=2 (2156ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (2136ms)
+online λ-rescore (3 configs, train_fraction=1) ...
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.16187677556400662} -> val NMI=0.8899 K=48 (6425ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.1} -> val NMI=0.8725 K=64 (6337ms)
+online {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.26204090466999763} -> val NMI=0.8674 K=33 (6168ms)
+online polish (15 configs, train_fraction=1) ...
+online {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 32} -> val NMI=0.8991 K=32 (6256ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 64} -> val NMI=0.8966 K=47 (6229ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 128} -> val NMI=0.8966 K=47 (6366ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 256} -> val NMI=0.8966 K=47 (6851ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 512} -> val NMI=0.8966 K=47 (6409ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 32} -> val NMI=0.8844 K=32 (6298ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 64} -> val NMI=0.8899 K=48 (6344ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 128} -> val NMI=0.8899 K=48 (6268ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 256} -> val NMI=0.8899 K=48 (6287ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 512} -> val NMI=0.8899 K=48 (6446ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 32} -> val NMI=0.8639 K=32 (6454ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 64} -> val NMI=0.8779 K=45 (6856ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 128} -> val NMI=0.8779 K=45 (6238ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 256} -> val NMI=0.8779 K=45 (6724ms)
+online {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 512} -> val NMI=0.8779 K=45 (6161ms)
+--- online reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8980 K=32 (6318ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8981 K=32 (6331ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8980 K=32 (6261ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8980 K=32 (6325ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8981 K=32 (6258ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8980 K=32 (6260ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8980 K=32 (7184ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8980 K=32 (7163ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8981 K=32 (6878ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8980 K=32 (6298ms)
+=== gemm_epoc ===
+gemm_epoc λ-grid 0.1..20 (12 configs, train_fraction=0.25) ...
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.1} -> val NMI=0.8778 K=64 (2573ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.16187677556400662} -> val NMI=0.8960 K=46 (2605ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.26204090466999763} -> val NMI=0.8704 K=31 (2456ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.42418336713854454} -> val NMI=0.8321 K=23 (2432ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.686654357202708} -> val NMI=0.7779 K=16 (2420ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 1.1115339327095} -> val NMI=0.7237 K=12 (2400ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 1.799315289569933} -> val NMI=0.6942 K=9 (2453ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 2.9126735729859763} -> val NMI=0.6343 K=7 (2383ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 4.714942062654641} -> val NMI=0.5110 K=5 (2410ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 7.632396180736398} -> val NMI=0.4609 K=4 (2408ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 12.355076835646472} -> val NMI=0.3048 K=2 (2181ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 20.0} -> val NMI=0.0000 K=1 (2162ms)
+gemm_epoc λ-rescore (3 configs, train_fraction=1) ...
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.16187677556400662} -> val NMI=0.8899 K=48 (8141ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.1} -> val NMI=0.8725 K=64 (8215ms)
+gemm_epoc {'batch_size': 1024, 'maximum_centroids': 64, 'lambda_': 0.26204090466999763} -> val NMI=0.8674 K=33 (7902ms)
+gemm_epoc polish (15 configs, train_fraction=1) ...
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 32} -> val NMI=0.8991 K=32 (6939ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 64} -> val NMI=0.8966 K=47 (7627ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 128} -> val NMI=0.8966 K=47 (7520ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 256} -> val NMI=0.8966 K=47 (7456ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 512, 'maximum_centroids': 512} -> val NMI=0.8966 K=47 (7378ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 32} -> val NMI=0.8844 K=32 (7773ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 64} -> val NMI=0.8899 K=48 (8061ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 128} -> val NMI=0.8899 K=48 (8237ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 256} -> val NMI=0.8899 K=48 (7896ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 1024, 'maximum_centroids': 512} -> val NMI=0.8899 K=48 (8227ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 32} -> val NMI=0.8639 K=32 (9352ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 64} -> val NMI=0.8779 K=45 (9384ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 128} -> val NMI=0.8779 K=45 (9479ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 256} -> val NMI=0.8779 K=45 (9396ms)
+gemm_epoc {'lambda_': 0.16187677556400662, 'batch_size': 2048, 'maximum_centroids': 512} -> val NMI=0.8779 K=45 (10045ms)
+--- gemm_epoc reruns (random_state in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ---
+  rerun rs=0 ...
+  rerun rs=0 -> test NMI=0.8980 K=32 (6800ms)
+  rerun rs=1 ...
+  rerun rs=1 -> test NMI=0.8981 K=32 (6860ms)
+  rerun rs=2 ...
+  rerun rs=2 -> test NMI=0.8980 K=32 (7763ms)
+  rerun rs=3 ...
+  rerun rs=3 -> test NMI=0.8980 K=32 (6656ms)
+  rerun rs=4 ...
+  rerun rs=4 -> test NMI=0.8981 K=32 (6730ms)
+  rerun rs=5 ...
+  rerun rs=5 -> test NMI=0.8980 K=32 (6709ms)
+  rerun rs=6 ...
+  rerun rs=6 -> test NMI=0.8980 K=32 (6746ms)
+  rerun rs=7 ...
+  rerun rs=7 -> test NMI=0.8980 K=32 (6930ms)
+  rerun rs=8 ...
+  rerun rs=8 -> test NMI=0.8981 K=32 (6888ms)
+  rerun rs=9 ...
+  rerun rs=9 -> test NMI=0.8980 K=32 (6857ms)
+
+=== SUMMARY ===
++------------------------+----------------+-----------+----------+-------+----------+--------+-----------+---------------+---------+------------+
+| Method                 |            NMI |         K |   lambda | batch | max_iter | n_init | processes | max_centroids | permute |   time(ms) |
++------------------------+----------------+-----------+----------+-------+----------+--------+-----------+---------------+---------+------------+
+| kmeans                 | 0.8732+-0.0039 | 50.0+-0.0 |          |       |       50 |      5 |           |               |         |  7373+-151 |
+| minibatch_kmeans       | 0.8709+-0.0042 | 50.0+-0.0 |          |  1024 |       50 |      5 |           |               |         |   507+-109 |
+| dp_means               | 0.8803+-0.0021 | 57.3+-1.2 | 0.161877 |       |       50 |        |           |               |    True | 19495+-392 |
+| dc_dp_means            | 0.8943+-0.0000 | 47.0+-0.0 | 0.161877 |       |       50 |        |           |               |         | 15268+-187 |
+| p_dp_means             | 0.8857+-0.0000 | 50.0+-0.0 | 0.161877 |       |        3 |        |         1 |               |         |  7187+-308 |
+| pdc_dp_means           | 0.8943+-0.0000 | 47.0+-0.0 | 0.161877 |       |       50 |      5 |           |               |         | 28040+-428 |
+| dace                   | 0.8758+-0.0000 | 46.0+-0.0 | 0.262041 |       |      100 |        |         4 |               |         | 25292+-480 |
+| dace_pdc_dp_means      | 0.8775+-0.0054 | 40.7+-1.2 | 0.262041 |       |      100 |        |         4 |               |         | 25082+-380 |
+| minibatch_pdc_dp_means | 0.8884+-0.0000 | 50.0+-0.0 | 0.161877 |  2048 |       50 |      1 |           |               |         |  6697+-174 |
+| online                 | 0.8980+-0.0000 | 32.0+-0.0 | 0.161877 |   512 |          |        |           |            32 |         |  6527+-387 |
+| gemm_epoc              | 0.8980+-0.0000 | 32.0+-0.0 | 0.161877 |   512 |          |        |           |            32 |         |  6894+-318 |
++------------------------+----------------+-----------+----------+-------+----------+--------+-----------+---------------+---------+------------+
+

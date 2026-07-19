@@ -1,0 +1,227 @@
+
+== parallel-online-minibatch-dp-means benchmark  N=1000000  K=8  batch=976  50 runs ==
+dims=[2, 16, 64, 256, 1024, 2048]
+Speedups vs the sequential online reference (>1 = faster):
+  online / epoc          exact, bit-identical parallelization
+  online / gemm_epoc  fastest path (GEMM); centers equal online up to fp rounding
+
+[1/6] d=2  est_mem~0.0GB (avail 1970.2GB)
+  generating batches ...
+  data ready (0.0s, 1025 batches)
+  [1/4] minibatch: 10/50  last=220.4ms
+  [1/4] minibatch: 20/50  last=221.4ms
+  [1/4] minibatch: 30/50  last=221.0ms
+  [1/4] minibatch: 40/50  last=220.2ms
+  [1/4] minibatch: 50/50  last=222.0ms
+  [1/4] minibatch: done  220.65±  0.86 ms  (11.0s)
+  [2/4] online: 10/50  last=271.3ms
+  [2/4] online: 20/50  last=271.5ms
+  [2/4] online: 30/50  last=271.1ms
+  [2/4] online: 40/50  last=271.3ms
+  [2/4] online: 50/50  last=273.7ms
+  [2/4] online: done  272.20±  1.54 ms  (13.6s)
+  [3/4] epoc: 10/50  last=450.3ms
+  [3/4] epoc: 20/50  last=450.8ms
+  [3/4] epoc: 30/50  last=452.0ms
+  [3/4] epoc: 40/50  last=448.6ms
+  [3/4] epoc: 50/50  last=448.0ms
+  [3/4] epoc: done  451.68±  4.60 ms  (22.6s)
+  [4/4] gemm_epoc: 10/50  last=1914.1ms
+  [4/4] gemm_epoc: 20/50  last=1912.4ms
+  [4/4] gemm_epoc: 30/50  last=1911.6ms
+  [4/4] gemm_epoc: 40/50  last=1909.7ms
+  [4/4] gemm_epoc: 50/50  last=1914.6ms
+  [4/4] gemm_epoc: done  1908.66±  2.21 ms  (95.4s)
+  d=2 row done
+  [validation] d=2 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=1.9e-12, max η=1.3e-05
+    certificate: L<1 on 70.7% batches, mean L=0.54, mean cert=0.00, mean repairs=0.54, max repairs=34
+[2/6] d=16  est_mem~0.4GB (avail 1970.2GB)
+  generating batches ...
+  data ready (0.2s, 1025 batches)
+  [1/4] minibatch: 10/50  last=220.2ms
+  [1/4] minibatch: 20/50  last=221.3ms
+  [1/4] minibatch: 30/50  last=217.9ms
+  [1/4] minibatch: 40/50  last=218.2ms
+  [1/4] minibatch: 50/50  last=218.8ms
+  [1/4] minibatch: done  218.96±  1.16 ms  (11.0s)
+  [2/4] online: 10/50  last=280.5ms
+  [2/4] online: 20/50  last=278.5ms
+  [2/4] online: 30/50  last=278.5ms
+  [2/4] online: 40/50  last=279.5ms
+  [2/4] online: 50/50  last=278.4ms
+  [2/4] online: done  279.61±  1.01 ms  (14.0s)
+  [3/4] epoc: 10/50  last=343.8ms
+  [3/4] epoc: 20/50  last=343.7ms
+  [3/4] epoc: 30/50  last=343.5ms
+  [3/4] epoc: 40/50  last=343.5ms
+  [3/4] epoc: 50/50  last=343.8ms
+  [3/4] epoc: done  344.19±  1.29 ms  (17.2s)
+  [4/4] gemm_epoc: 10/50  last=121.5ms
+  [4/4] gemm_epoc: 20/50  last=122.0ms
+  [4/4] gemm_epoc: 30/50  last=121.8ms
+  [4/4] gemm_epoc: 40/50  last=123.7ms
+  [4/4] gemm_epoc: 50/50  last=121.7ms
+  [4/4] gemm_epoc: done  121.94±  0.72 ms  (6.1s)
+  d=16 row done
+  [validation] d=16 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=3.0e-12, max η=3.5e-05
+    certificate: L<1 on 98.7% batches, mean L=0.20, mean cert=0.99, mean repairs=0.00, max repairs=0
+[3/6] d=64  est_mem~1.6GB (avail 1970.2GB)
+  generating batches ...
+  data ready (1.0s, 1025 batches)
+  [1/4] minibatch: 10/50  last=322.5ms
+  [1/4] minibatch: 20/50  last=321.9ms
+  [1/4] minibatch: 30/50  last=320.3ms
+  [1/4] minibatch: 40/50  last=321.0ms
+  [1/4] minibatch: 50/50  last=322.3ms
+  [1/4] minibatch: done  321.84±  1.50 ms  (16.1s)
+  [2/4] online: 10/50  last=620.9ms
+  [2/4] online: 20/50  last=622.3ms
+  [2/4] online: 30/50  last=619.2ms
+  [2/4] online: 40/50  last=618.6ms
+  [2/4] online: 50/50  last=618.3ms
+  [2/4] online: done  619.20±  1.35 ms  (31.0s)
+  [3/4] epoc: 10/50  last=359.3ms
+  [3/4] epoc: 20/50  last=356.9ms
+  [3/4] epoc: 30/50  last=356.7ms
+  [3/4] epoc: 40/50  last=357.0ms
+  [3/4] epoc: 50/50  last=355.4ms
+  [3/4] epoc: done  357.66±  1.29 ms  (17.9s)
+  [4/4] gemm_epoc: 10/50  last=262.6ms
+  [4/4] gemm_epoc: 20/50  last=264.9ms
+  [4/4] gemm_epoc: 30/50  last=264.4ms
+  [4/4] gemm_epoc: 40/50  last=264.9ms
+  [4/4] gemm_epoc: 50/50  last=265.5ms
+  [4/4] gemm_epoc: done  264.41±  1.32 ms  (13.2s)
+  d=64 row done
+  [validation] d=64 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=7.0e-12, max η=1.5e-04
+    certificate: L<1 on 98.7% batches, mean L=0.20, mean cert=0.99, mean repairs=0.00, max repairs=0
+[4/6] d=256  est_mem~6.3GB (avail 1970.2GB)
+  generating batches ...
+  data ready (3.7s, 1025 batches)
+  [1/4] minibatch: 10/50  last=821.3ms
+  [1/4] minibatch: 20/50  last=821.1ms
+  [1/4] minibatch: 30/50  last=840.3ms
+  [1/4] minibatch: 40/50  last=820.7ms
+  [1/4] minibatch: 50/50  last=839.7ms
+  [1/4] minibatch: done  824.22±  7.49 ms  (41.2s)
+  [2/4] online: 10/50  last=2160.7ms
+  [2/4] online: 20/50  last=2158.4ms
+  [2/4] online: 30/50  last=2160.7ms
+  [2/4] online: 40/50  last=2160.2ms
+  [2/4] online: 50/50  last=2159.1ms
+  [2/4] online: done  2160.04±  1.92 ms  (108.0s)
+  [3/4] epoc: 10/50  last=408.7ms
+  [3/4] epoc: 20/50  last=408.6ms
+  [3/4] epoc: 30/50  last=407.5ms
+  [3/4] epoc: 40/50  last=409.5ms
+  [3/4] epoc: 50/50  last=407.8ms
+  [3/4] epoc: done  407.16±  1.47 ms  (20.4s)
+  [4/4] gemm_epoc: 10/50  last=827.0ms
+  [4/4] gemm_epoc: 20/50  last=829.6ms
+  [4/4] gemm_epoc: 30/50  last=826.4ms
+  [4/4] gemm_epoc: 40/50  last=834.0ms
+  [4/4] gemm_epoc: 50/50  last=844.6ms
+  [4/4] gemm_epoc: done  833.18±  5.39 ms  (41.7s)
+  d=256 row done
+  [validation] d=256 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=8.3e-12, max η=6.0e-04
+    certificate: L<1 on 98.7% batches, mean L=0.21, mean cert=0.99, mean repairs=0.00, max repairs=0
+[5/6] d=1024  est_mem~25.2GB (avail 1970.2GB)
+  generating batches ...
+  data ready (15.0s, 1025 batches)
+  [1/4] minibatch: 10/50  last=2353.5ms
+  [1/4] minibatch: 20/50  last=2410.6ms
+  [1/4] minibatch: 30/50  last=2448.3ms
+  [1/4] minibatch: 40/50  last=2409.0ms
+  [1/4] minibatch: 50/50  last=2405.9ms
+  [1/4] minibatch: done  2416.28± 27.18 ms  (120.8s)
+  [2/4] online: 10/50  last=8071.8ms
+  [2/4] online: 20/50  last=8069.9ms
+  [2/4] online: 30/50  last=8087.6ms
+  [2/4] online: 40/50  last=8083.6ms
+  [2/4] online: 50/50  last=8084.4ms
+  [2/4] online: done  8080.84± 12.11 ms  (404.1s)
+  [3/4] epoc: 10/50  last=679.9ms
+  [3/4] epoc: 20/50  last=684.5ms
+  [3/4] epoc: 30/50  last=680.6ms
+  [3/4] epoc: 40/50  last=684.3ms
+  [3/4] epoc: 50/50  last=682.3ms
+  [3/4] epoc: done  681.98±  1.81 ms  (34.1s)
+  [4/4] gemm_epoc: 10/50  last=3355.2ms
+  [4/4] gemm_epoc: 20/50  last=3345.7ms
+  [4/4] gemm_epoc: 30/50  last=3348.5ms
+  [4/4] gemm_epoc: 40/50  last=3344.3ms
+  [4/4] gemm_epoc: 50/50  last=3354.1ms
+  [4/4] gemm_epoc: done  3353.01±  6.45 ms  (167.7s)
+  d=1024 row done
+  [validation] d=1024 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=8.4e-12, max η=2.2e-03
+    certificate: L<1 on 98.7% batches, mean L=0.21, mean cert=0.99, mean repairs=0.00, max repairs=0
+[6/6] d=2048  est_mem~50.4GB (avail 1970.2GB)
+  generating batches ...
+  data ready (30.1s, 1025 batches)
+  [1/4] minibatch: 10/50  last=4687.1ms
+  [1/4] minibatch: 20/50  last=4669.4ms
+  [1/4] minibatch: 30/50  last=4668.9ms
+  [1/4] minibatch: 40/50  last=4569.7ms
+  [1/4] minibatch: 50/50  last=4558.1ms
+  [1/4] minibatch: done  4633.28± 60.24 ms  (231.7s)
+  [2/4] online: 10/50  last=14639.6ms
+  [2/4] online: 20/50  last=14599.2ms
+  [2/4] online: 30/50  last=14713.7ms
+  [2/4] online: 40/50  last=14720.3ms
+  [2/4] online: 50/50  last=14682.3ms
+  [2/4] online: done  14683.67± 96.16 ms  (734.2s)
+  [3/4] epoc: 10/50  last=1105.6ms
+  [3/4] epoc: 20/50  last=1104.3ms
+  [3/4] epoc: 30/50  last=1103.8ms
+  [3/4] epoc: 40/50  last=1105.8ms
+  [3/4] epoc: 50/50  last=1107.3ms
+  [3/4] epoc: done  1106.60±  4.25 ms  (55.3s)
+  [4/4] gemm_epoc: 10/50  last=6439.5ms
+  [4/4] gemm_epoc: 20/50  last=6550.5ms
+  [4/4] gemm_epoc: 30/50  last=6513.8ms
+  [4/4] gemm_epoc: 40/50  last=6504.9ms
+  [4/4] gemm_epoc: 50/50  last=6487.6ms
+  [4/4] gemm_epoc: done  6495.44± 34.30 ms  (324.8s)
+  d=2048 row done
+  [validation] d=2048 ...
+    exactness: epoc 1025/1025, max|Δμ|_∞=0.0e+00
+    fp:        max|Δμ|_∞=8.8e-12, max η=4.4e-03
+    certificate: L<1 on 98.7% batches, mean L=0.20, mean cert=0.99, mean repairs=0.00, max repairs=0
++------+----------------+-----------------+----------------+------------------+--------------+----------------------+
+|  dim | minibatch (ms) |     online (ms) |      epoc (ms) |  gemm_epoc (ms)  | online / epoc|  online / gemm_epoc  |
++------+----------------+-----------------+----------------+------------------+--------------+----------------------+
+|    2 |  220.65±  0.86 |   272.20±  1.54 |  451.68±  4.60 |   1908.66±  2.21 |   0.60±0.01x |           0.14±0.00x |
+|   16 |  218.96±  1.16 |   279.61±  1.01 |  344.19±  1.29 |    121.94±  0.72 |   0.81±0.00x |           2.29±0.02x |
+|   64 |  321.84±  1.50 |   619.20±  1.35 |  357.66±  1.29 |    264.41±  1.32 |   1.73±0.01x |           2.34±0.01x |
+|  256 |  824.22±  7.49 |  2160.04±  1.92 |  407.16±  1.47 |    833.18±  5.39 |   5.31±0.02x |           2.59±0.02x |
+| 1024 | 2416.28± 27.18 |  8080.84± 12.11 |  681.98±  1.81 |   3353.01±  6.45 |  11.85±0.04x |           2.41±0.00x |
+| 2048 | 4633.28± 60.24 | 14683.67± 96.16 | 1106.60±  4.25 |   6495.44± 34.30 |  13.27±0.11x |           2.26±0.02x |
++------+----------------+-----------------+----------------+------------------+--------------+----------------------+
+
+== Q1 exactness & certificate (one shared-seed paired fit per row)
+   epoc exact:  bit-identical batch agreement vs online
+   max |Δμ|∞:  largest center-coordinate gap (gemm_epoc vs online) across all batches
+   max η:      per-distance GEMM rounding bound (Lemma 5.8); 0 when no BLAS
+   L = ln(1 + b / min_k n_k^0):  when L < 1 the a priori drift bound is valid (Proposition 5.7)
+   certified:  fraction of points excused from verification (Corollary 5.8)
+
++------+-----------+-----------------------+---------+----------+--------+-----------+--------------+-------------+
+|  dim | epoc exact|  max |Δμ|∞ gemm_epoc  |   max η | frac L<1 | mean L | mean cert | mean repairs | max repairs |
++------+-----------+-----------------------+---------+----------+--------+-----------+--------------+-------------+
+|    2 | 1025/1025 |               1.9e-12 | 1.3e-05 |    70.7% |   0.54 |      0.00 |         0.54 |          34 |
+|   16 | 1025/1025 |               3.0e-12 | 3.5e-05 |    98.7% |   0.20 |      0.99 |         0.00 |           0 |
+|   64 | 1025/1025 |               7.0e-12 | 1.5e-04 |    98.7% |   0.20 |      0.99 |         0.00 |           0 |
+|  256 | 1025/1025 |               8.3e-12 | 6.0e-04 |    98.7% |   0.21 |      0.99 |         0.00 |           0 |
+| 1024 | 1025/1025 |               8.4e-12 | 2.2e-03 |    98.7% |   0.21 |      0.99 |         0.00 |           0 |
+| 2048 | 1025/1025 |               8.8e-12 | 4.4e-03 |    98.7% |   0.20 |      0.99 |         0.00 |           0 |
++------+-----------+-----------------------+---------+----------+--------+-----------+--------------+-------------+

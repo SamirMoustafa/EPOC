@@ -1,0 +1,20 @@
+Loading clane9/imagenet-100 (train split) ...
+  126689 images, 100 classes
+Downloading SwAV checkpoint from https://dl.fbaipublicfiles.com/deepcluster/swav_800ep_pretrain.pth.tar ...
+  Note: 1 unexpected keys (projection head, etc.)
+Extracting features ...
+  features: 12800/126689 images
+  features: 25600/126689 images
+  features: 38400/126689 images
+  features: 51200/126689 images
+  features: 64000/126689 images
+  features: 76800/126689 images
+  features: 89600/126689 images
+  features: 102400/126689 images
+  features: 115200/126689 images
+Features: (126689, 2048), labels: (126689,)
+PCA 2048 -> 64 ...
+  explained variance: 0.481
+Cached to /data-nvme2/projects/minibatch-pdc-dp-means/.cache/imagenet100_a8cf2912e635.npz
+  train=(114221, 64), val=(2332, 64), test=(10136, 64)
+Done.  `load_dataset('imagenet100')` will now use this cache.

@@ -1,0 +1,127 @@
+Loading ILSVRC/imagenet-1k (train split) ...
+  1281167 images, 1000 classes
+Downloading SwAV checkpoint from https://dl.fbaipublicfiles.com/deepcluster/swav_800ep_pretrain.pth.tar ...
+  Note: 1 unexpected keys (projection head, etc.)
+Extracting features ...
+  features: 12800/1281167 images
+  features: 25600/1281167 images
+  features: 38400/1281167 images
+  features: 51200/1281167 images
+  features: 64000/1281167 images
+  features: 76800/1281167 images
+  features: 89600/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0. 
+  warnings.warn(str(msg))
+  features: 102400/1281167 images
+  features: 115200/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0. 
+  warnings.warn(str(msg))
+  features: 128000/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0. 
+  warnings.warn(str(msg))
+  features: 140800/1281167 images
+  features: 153600/1281167 images
+  features: 166400/1281167 images
+  features: 179200/1281167 images
+  features: 192000/1281167 images
+  features: 204800/1281167 images
+  features: 217600/1281167 images
+  features: 230400/1281167 images
+  features: 243200/1281167 images
+  features: 256000/1281167 images
+  features: 268800/1281167 images
+  features: 281600/1281167 images
+  features: 294400/1281167 images
+  features: 307200/1281167 images
+  features: 320000/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Truncated File Read
+  warnings.warn(str(msg))
+  features: 332800/1281167 images
+  features: 345600/1281167 images
+  features: 358400/1281167 images
+  features: 371200/1281167 images
+  features: 384000/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0. 
+  warnings.warn(str(msg))
+  features: 396800/1281167 images
+  features: 409600/1281167 images
+  features: 422400/1281167 images
+  features: 435200/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Truncated File Read
+  warnings.warn(str(msg))
+  features: 448000/1281167 images
+  features: 460800/1281167 images
+  features: 473600/1281167 images
+  features: 486400/1281167 images
+  features: 499200/1281167 images
+  features: 512000/1281167 images
+  features: 524800/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 4 bytes but only got 0. 
+  warnings.warn(str(msg))
+  features: 537600/1281167 images
+  features: 550400/1281167 images
+  features: 563200/1281167 images
+  features: 576000/1281167 images
+  features: 588800/1281167 images
+  features: 601600/1281167 images
+  features: 614400/1281167 images
+  features: 627200/1281167 images
+  features: 640000/1281167 images
+  features: 652800/1281167 images
+  features: 665600/1281167 images
+  features: 678400/1281167 images
+  features: 691200/1281167 images
+  features: 704000/1281167 images
+  features: 716800/1281167 images
+  features: 729600/1281167 images
+  features: 742400/1281167 images
+  features: 755200/1281167 images
+  features: 768000/1281167 images
+  features: 780800/1281167 images
+  features: 793600/1281167 images
+  features: 806400/1281167 images
+  features: 819200/1281167 images
+  features: 832000/1281167 images
+  features: 844800/1281167 images
+  features: 857600/1281167 images
+/data-nvme2/projects/minibatch-pdc-dp-means/.venv/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:760: UserWarning: Metadata Warning, tag 274 had too many entries: 4, expected 1
+  warnings.warn(
+  features: 870400/1281167 images
+  features: 883200/1281167 images
+  features: 896000/1281167 images
+  features: 908800/1281167 images
+  features: 921600/1281167 images
+  features: 934400/1281167 images
+  features: 947200/1281167 images
+  features: 960000/1281167 images
+  features: 972800/1281167 images
+  features: 985600/1281167 images
+  features: 998400/1281167 images
+  features: 1011200/1281167 images
+  features: 1024000/1281167 images
+  features: 1036800/1281167 images
+  features: 1049600/1281167 images
+  features: 1062400/1281167 images
+  features: 1075200/1281167 images
+  features: 1088000/1281167 images
+  features: 1100800/1281167 images
+  features: 1113600/1281167 images
+  features: 1126400/1281167 images
+  features: 1139200/1281167 images
+  features: 1152000/1281167 images
+  features: 1164800/1281167 images
+  features: 1177600/1281167 images
+  features: 1190400/1281167 images
+  features: 1203200/1281167 images
+  features: 1216000/1281167 images
+  features: 1228800/1281167 images
+  features: 1241600/1281167 images
+  features: 1254400/1281167 images
+  features: 1267200/1281167 images
+  features: 1280000/1281167 images
+Features: (1281167, 2048), labels: (1281167,)
+PCA 2048 -> 128 ...
+  explained variance: 0.543
+Cached to /data-nvme2/projects/minibatch-pdc-dp-means/.cache/imagenet1k_284ed774bde8.npz
+  train=(1155099, 128), val=(23574, 128), test=(102494, 128)
+Done.  `load_dataset('imagenet1k')` will now use this cache.
