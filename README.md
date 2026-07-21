@@ -8,10 +8,10 @@ EPOC assigns a batch in parallel against frozen centroids, verifies against reco
 
 <table>
   <tr>
-    <th width="25%">Online</th>
-    <th width="25%">MiniBatch PDC-DP</th>
-    <th width="25%">EPOC</th>
-    <th width="25%">GEMM-EPOC</th>
+    <th width="25%">Online<br/><small>[MacQueen, 1967; Kulis &amp; Jordan, 2012; Dinari &amp; Freifeld, 2022]</small></th>
+    <th width="25%">MiniBatch PDC-DP<br/><small>[Dinari &amp; Freifeld, 2022]</small></th>
+    <th width="25%">EPOC (ours)</th>
+    <th width="25%">GEMM-EPOC (ours)</th>
   </tr>
   <tr>
     <td width="25%"><img src="plot/Online_solution.gif" width="100%" alt="Online" /></td>
@@ -25,10 +25,10 @@ EPOC assigns a batch in parallel against frozen centroids, verifies against reco
 
 <table>
   <tr>
-    <th width="25%">Online</th>
-    <th width="25%">MiniBatch PDC-DP</th>
-    <th width="25%">EPOC</th>
-    <th width="25%">GEMM-EPOC</th>
+    <th width="25%">Online<br/><small>[MacQueen, 1967; Kulis &amp; Jordan, 2012; Dinari &amp; Freifeld, 2022]</small></th>
+    <th width="25%">MiniBatch PDC-DP<br/><small>[Dinari &amp; Freifeld, 2022]</small></th>
+    <th width="25%">EPOC (ours)</th>
+    <th width="25%">GEMM-EPOC (ours)</th>
   </tr>
   <tr>
     <td width="25%"><img src="plot/Online_solution.png" width="100%" alt="Online" /></td>
