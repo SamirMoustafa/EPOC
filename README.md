@@ -6,6 +6,18 @@ EPOC assigns a batch in parallel against frozen centroids, verifies against reco
 
 ## Clustering trajectories
 
-| Online | MiniBatch PDC-DP | EPOC | GEMM-EPOC |
-|:------:|:----------------:|:----:|:---------:|
-| ![Online](plot/Online_solution.gif) | ![MiniBatch PDC-DP](plot/MiniBatch_PDC-DP_solution.gif) | ![EPOC](plot/EPOC_solution.gif) | ![GEMM-EPOC](plot/GEMM-EPOC_solution.gif) |
+<table>
+  <tr>
+    <th width="25%">Online</th>
+    <th width="25%">MiniBatch PDC-DP</th>
+    <th width="25%">EPOC</th>
+    <th width="25%">GEMM-EPOC</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="plot/Online_solution.gif" width="100%" alt="Online" /></td>
+    <td width="25%"><img src="plot/MiniBatch_PDC-DP_solution.gif" width="100%" alt="MiniBatch PDC-DP" /></td>
+    <td width="25%"><img src="plot/EPOC_solution.gif" width="100%" alt="EPOC" /></td>
+    <td width="25%"><img src="plot/GEMM-EPOC_solution.gif" width="100%" alt="GEMM-EPOC" /></td>
+  </tr>
+</table>
+
