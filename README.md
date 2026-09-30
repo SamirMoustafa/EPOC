@@ -38,3 +38,26 @@ EPOC assigns a batch in parallel against frozen centroids, verifies against reco
   </tr>
 </table>
 
+
+## GemmEPOC (PyTorch + optional CUDA)
+
+Optional torch front-end for GEMM-EPOC — same algorithm as
+`MiniBatchPDCDPMeans(variant="gemm_epoc")`, taking torch tensors:
+
+```python
+from parallel_online_minibatch_dp_means.gemm_epoc_torch import GemmEPOC, cuda_extension_available
+model = GemmEPOC(lambda_=1.0, maximum_centroids=32)
+model.partial_fit(features)   # torch.Tensor, any dtype/device
+labels = model.predict(features)
+```
+
+- Pure-PyTorch ATen path runs everywhere; float64 matches the C++ `gemm_epoc`
+  engine to rtol=atol=1e-10 (predict labels exact, repairs identical).
+- If `nvcc` is available at install time, an optional CUDA extension
+  (`parallel_online_minibatch_dp_means.gemm_epoc_cuda`) is built automatically
+  (Ampere+ fatbin + forward PTX; no Blackwell-only targets) and used for CUDA
+  float32/float64 batches. Without a CUDA toolkit the package still installs
+  and uses the PyTorch path. Force a CPU-only build with `EPOC_FORCE_CPU=1`;
+  force the aggregate kernel path with `EPOC_GEMM_AGGREGATE={auto|privatize|sort}`.
+- Install torch explicitly: `uv sync --extra torch`. `cuda_extension_available()`
+  reports whether the extension loaded.

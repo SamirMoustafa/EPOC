@@ -26,6 +26,7 @@ macOS (Accelerate; brew install libomp for OpenMP):
 """
 
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -205,4 +206,85 @@ ext_modules = [
     )
 ]
 
-setup(ext_modules=ext_modules)
+cmdclass: dict = {}
+
+
+def _find_nvcc() -> str | None:
+    """nvcc via CUDA_HOME env, common toolkit paths, then PATH."""
+    cuda_home = os.environ.get("CUDA_HOME")
+    candidates = [Path(cuda_home) / "bin" / "nvcc"] if cuda_home else []
+    candidates += [Path(p) / "bin" / "nvcc" for p in ("/usr/local/cuda", "/opt/cuda")]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    found = shutil.which("nvcc")
+    return found
+
+
+def cuda_buildable() -> bool:
+    """True only when the optional GemmEPOC CUDA extension can be built.
+
+    EPOC_FORCE_CPU=1/true/yes skips the probe entirely. nvcc must be found via
+    CUDA_HOME, the common toolkit paths, or PATH. (torch availability in the
+    build environment is handled by build_backend.py, which adds torch to the
+    isolated build requirements only when nvcc exists.)"""
+    if os.environ.get("EPOC_FORCE_CPU", "").lower() in ("1", "true", "yes"):
+        return False
+    return _find_nvcc() is not None
+
+
+if cuda_buildable():
+    try:
+        from torch.utils.cpp_extension import CUDAExtension, BuildExtension, CUDA_HOME
+    except ImportError:
+        print(
+            "parallel-online-minibatch-dp-means: nvcc found but torch is not available "
+            "in the build environment; installing PyTorch-only package (build via uv, "
+            "or with --no-build-isolation, to get the CUDA extension).",
+            file=sys.stderr,
+        )
+    else:
+        if CUDA_HOME is None:
+            nvcc = _find_nvcc()
+            if nvcc:
+                os.environ["CUDA_HOME"] = str(Path(nvcc).parent.parent)
+        # Portable fatbin: Ampere+ cubins + forward PTX (covers GB10 sm_121 via
+        # JIT). No Blackwell-only sm_*a / compute_*f Tensor Core targets.
+        os.environ.setdefault("TORCH_CUDA_ARCH_LIST", "8.0;9.0;10.0;12.0+PTX")
+        # C++20 required: nvcc -std=c++17 fails against PyTorch 2.13+ headers
+        # (same finding as the reference package's upstream fix). The
+        # _solver_cpp extension above keeps C++17 — separate translation-unit
+        # set, untouched.
+        ext_modules.append(
+            CUDAExtension(
+                "parallel_online_minibatch_dp_means.gemm_epoc_cuda",
+                sources=[
+                    "cpp/cuda/torch/bindings.cpp",
+                    "cpp/cuda/torch/gemm_epoc_driver.cpp",
+                    "cpp/cuda/kernels/two_best.cu",
+                    "cpp/cuda/kernels/meta.cu",
+                    "cpp/cuda/kernels/aggregate_dispatch.cu",
+                    "cpp/cuda/kernels/aggregate_privatize.cu",
+                    "cpp/cuda/kernels/aggregate_sort_inverse.cu",
+                    "cpp/cuda/kernels/repair.cu",
+                    "cpp/cuda/kernels/birth.cu",
+                    "cpp/cuda/kernels/commit.cu",
+                ],
+                include_dirs=["cpp/cuda/torch", "cpp/cuda/kernels"],
+                extra_compile_args={
+                    "cxx": ["-O3", "-std=c++20"],
+                    "nvcc": ["-O3", "-std=c++20"],
+                },
+            )
+        )
+        cmdclass = {"build_ext": BuildExtension}
+else:
+    force_cpu = os.environ.get("EPOC_FORCE_CPU", "").lower() in ("1", "true", "yes")
+    if not force_cpu:
+        print(
+            "parallel-online-minibatch-dp-means: CUDA toolkit / nvcc not found; "
+            "installing PyTorch-only package (set EPOC_FORCE_CPU=1 to silence).",
+            file=sys.stderr,
+        )
+
+setup(ext_modules=ext_modules, cmdclass=cmdclass)
