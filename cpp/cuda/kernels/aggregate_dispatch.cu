@@ -1,7 +1,6 @@
 #include <cstdlib>
 #include <string>
 
-#include <torch/types.h>
 
 #include "aggregate.cuh"
 #include "aggregate_policy.cuh"

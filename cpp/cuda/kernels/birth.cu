@@ -1,7 +1,7 @@
-#include <torch/types.h>
 
 #include "birth.cuh"
 #include "cuda_runtime_utils.cuh"
+#include <limits>
 
 namespace {
 

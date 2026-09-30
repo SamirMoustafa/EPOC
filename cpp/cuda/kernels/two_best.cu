@@ -1,7 +1,7 @@
-#include <torch/types.h>
 
 #include "cuda_runtime_utils.cuh"
 #include "two_best.cuh"
+#include <limits>
 
 namespace {
 

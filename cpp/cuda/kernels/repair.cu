@@ -1,7 +1,7 @@
-#include <torch/types.h>
 
 #include "cuda_runtime_utils.cuh"
 #include "repair.cuh"
+#include <limits>
 
 // Shared layout: [cursors k int64][consumed k int64][sq k T][scalars].
 namespace {

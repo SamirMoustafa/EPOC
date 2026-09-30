@@ -1,7 +1,5 @@
 #include <stdexcept>
 
-#include <torch/types.h>
-
 #include "aggregate.cuh"
 #include "aggregate_policy.cuh"
 #include "cuda_runtime_utils.cuh"

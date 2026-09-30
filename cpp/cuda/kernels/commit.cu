@@ -1,4 +1,3 @@
-#include <torch/types.h>
 
 #include "commit.cuh"
 #include "cuda_runtime_utils.cuh"
@@ -22,7 +21,7 @@ __global__ void commit_kernel(const int64_t* __restrict__ labels, T* __restrict_
         __syncthreads();
     }
     // One thread per dim: the per-dim division is kept (bit-identical to the
-    // C++/torch commit), but the 256 serial f64 divisions of a single-thread
+    // C++ commit), but the 256 serial f64 divisions of a single-thread
     // loop are ~1400 cycles each on GB10 — parallelize instead.
     if (s_part[0] > 0) {
         const T m = static_cast<T>(s_part[0]);

@@ -1,7 +1,6 @@
 #include <algorithm>
 
 #include <cub/cub.cuh>
-#include <torch/types.h>
 
 #include "aggregate.cuh"
 #include "cuda_runtime_utils.cuh"
