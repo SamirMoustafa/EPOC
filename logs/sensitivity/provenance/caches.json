@@ -1,0 +1,262 @@
+[
+  {
+    "bytes": 16433990,
+    "file": "gmm_9c518b0a8a83.npz",
+    "sha256": "43747ff4919fac99c17021bd34acba4fabc5c51a5ef614e19bae00ca1162e6ec",
+    "shapes": {
+      "component_centers": [
+        50,
+        2
+      ],
+      "test_x": [
+        80000,
+        2
+      ],
+      "test_y": [
+        80000
+      ],
+      "train_x": [
+        901600,
+        2
+      ],
+      "train_y": [
+        901600
+      ],
+      "val_x": [
+        18400,
+        2
+      ],
+      "val_y": [
+        18400
+      ]
+    }
+  },
+  {
+    "bytes": 7768481,
+    "file": "gmm_c33eebb0ea01.npz",
+    "sha256": "6e9be3681d5b785481658c45cc78188253385a0ebcc21bd6d43c0878923829a8",
+    "shapes": {
+      "component_centers": [
+        20,
+        10
+      ],
+      "test_x": [
+        8000,
+        10
+      ],
+      "test_y": [
+        8000
+      ],
+      "train_x": [
+        90160,
+        10
+      ],
+      "train_y": [
+        90160
+      ],
+      "val_x": [
+        1840,
+        10
+      ],
+      "val_y": [
+        1840
+      ]
+    }
+  },
+  {
+    "bytes": 30359739,
+    "file": "imagenet100_a8cf2912e635.npz",
+    "sha256": "610b458733ce0f20d1b420c18fc50bdb01ec2ac0420e37f6285195f6a700789f",
+    "shapes": {
+      "test_x": [
+        10136,
+        64
+      ],
+      "test_y": [
+        10136
+      ],
+      "train_x": [
+        114221,
+        64
+      ],
+      "train_y": [
+        114221
+      ],
+      "val_x": [
+        2332,
+        64
+      ],
+      "val_y": [
+        2332
+      ]
+    }
+  },
+  {
+    "bytes": 612893739,
+    "file": "imagenet1k_284ed774bde8.npz",
+    "sha256": "0e8aa57dde31841eaf7a202371397b81127f084b0e9548925afc8ad7519a5627",
+    "shapes": {
+      "test_x": [
+        102494,
+        128
+      ],
+      "test_y": [
+        102494
+      ],
+      "train_x": [
+        1155099,
+        128
+      ],
+      "train_y": [
+        1155099
+      ],
+      "val_x": [
+        23574,
+        128
+      ],
+      "val_y": [
+        23574
+      ]
+    }
+  },
+  {
+    "bytes": 171603390,
+    "file": "mnist8m_15e0bc60fd70.npz",
+    "sha256": "33c4044cb4b0a3dee3a0ecfefcc82eba6d56935320f7d90fa97dc98907693cc9",
+    "shapes": {
+      "test_x": [
+        32000,
+        784
+      ],
+      "test_y": [
+        32000
+      ],
+      "train_x": [
+        360640,
+        784
+      ],
+      "train_y": [
+        360640
+      ],
+      "val_x": [
+        7360,
+        784
+      ],
+      "val_y": [
+        7360
+      ]
+    }
+  },
+  {
+    "bytes": 7422624,
+    "file": "mnist_pca_c4dcdd3e05ed.npz",
+    "sha256": "0b76e39f10cac533ef9ea18708b5f0295bd24c499d312837f0109035bd2333d6",
+    "shapes": {
+      "test_x": [
+        4800,
+        16
+      ],
+      "test_y": [
+        4800
+      ],
+      "train_x": [
+        54096,
+        16
+      ],
+      "train_y": [
+        54096
+      ],
+      "val_x": [
+        1104,
+        16
+      ],
+      "val_y": [
+        1104
+      ]
+    }
+  },
+  {
+    "bytes": 8661654,
+    "file": "openml_pca_d86af605788a.npz",
+    "sha256": "78fad2e5fb12ae8fc818acd2dad3ec4dadad2a330015e43fdcbcb99f502281a4",
+    "shapes": {
+      "test_x": [
+        5600,
+        16
+      ],
+      "test_y": [
+        5600
+      ],
+      "train_x": [
+        63112,
+        16
+      ],
+      "train_y": [
+        63112
+      ],
+      "val_x": [
+        1288,
+        16
+      ],
+      "val_y": [
+        1288
+      ]
+    }
+  },
+  {
+    "bytes": 37134498,
+    "file": "tabular_388c1fa2684c.npz",
+    "sha256": "c045295d7dc22f9648f9e3fe930e7d86874c41cf387f936b9605aa31274eb551",
+    "shapes": {
+      "test_x": [
+        46481,
+        54
+      ],
+      "test_y": [
+        46481
+      ],
+      "train_x": [
+        523840,
+        54
+      ],
+      "train_y": [
+        523840
+      ],
+      "val_x": [
+        10691,
+        54
+      ],
+      "val_y": [
+        10691
+      ]
+    }
+  },
+  {
+    "bytes": 14766343,
+    "file": "tabular_d3fba6e75240.npz",
+    "sha256": "77fb1908d203e653aa324393f4283c70b697d939f29c56ca1d80b1a4191570ae",
+    "shapes": {
+      "test_x": [
+        39522,
+        118
+      ],
+      "test_y": [
+        39522
+      ],
+      "train_x": [
+        445409,
+        118
+      ],
+      "train_y": [
+        445409
+      ],
+      "val_x": [
+        9090,
+        118
+      ],
+      "val_y": [
+        9090
+      ]
+    }
+  }
+]

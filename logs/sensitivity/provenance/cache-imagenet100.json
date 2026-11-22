@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 100,
+    "train": 100,
+    "val": 100
+  },
+  "dataset": "imagenet100",
+  "files": {
+    "imagenet100_a8cf2912e635.npz": "610b458733ce0f20d1b420c18fc50bdb01ec2ac0420e37f6285195f6a700789f"
+  },
+  "order_sha256": "96112cc36588a277e290dda69bde560fb8bac8783f5e9437b94c5cf6fe87dd66",
+  "shapes": {
+    "test": [
+      10136,
+      64
+    ],
+    "train": [
+      114221,
+      64
+    ],
+    "val": [
+      2332,
+      64
+    ]
+  }
+}

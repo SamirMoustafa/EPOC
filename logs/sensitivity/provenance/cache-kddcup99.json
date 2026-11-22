@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 5,
+    "train": 5,
+    "val": 5
+  },
+  "dataset": "kddcup99",
+  "files": {
+    "tabular_d3fba6e75240.npz": "77fb1908d203e653aa324393f4283c70b697d939f29c56ca1d80b1a4191570ae"
+  },
+  "order_sha256": "9dccd40f469dd82e1cad893ed5dd2b434faf63f3c295cbd74d14f9346ca87b34",
+  "shapes": {
+    "test": [
+      39522,
+      118
+    ],
+    "train": [
+      445409,
+      118
+    ],
+    "val": [
+      9090,
+      118
+    ]
+  }
+}

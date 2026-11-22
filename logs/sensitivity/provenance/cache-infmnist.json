@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 10,
+    "train": 10,
+    "val": 10
+  },
+  "dataset": "infmnist",
+  "files": {
+    "mnist8m_15e0bc60fd70.npz": "33c4044cb4b0a3dee3a0ecfefcc82eba6d56935320f7d90fa97dc98907693cc9"
+  },
+  "order_sha256": "3bba67acad59887ba1b50fb7173d3118dd9adc70ad1a7fcf6a6fe88cb49b6ce1",
+  "shapes": {
+    "test": [
+      32000,
+      784
+    ],
+    "train": [
+      360640,
+      784
+    ],
+    "val": [
+      7360,
+      784
+    ]
+  }
+}

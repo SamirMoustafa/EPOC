@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 7,
+    "train": 7,
+    "val": 7
+  },
+  "dataset": "covertype",
+  "files": {
+    "tabular_388c1fa2684c.npz": "c045295d7dc22f9648f9e3fe930e7d86874c41cf387f936b9605aa31274eb551"
+  },
+  "order_sha256": "f3441136ad5c71ed36c4437b98af9e84e7eda5d00d2ef003edf2e1d5d248b083",
+  "shapes": {
+    "test": [
+      46481,
+      54
+    ],
+    "train": [
+      523840,
+      54
+    ],
+    "val": [
+      10691,
+      54
+    ]
+  }
+}

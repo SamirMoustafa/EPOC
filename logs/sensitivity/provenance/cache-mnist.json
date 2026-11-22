@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 10,
+    "train": 10,
+    "val": 10
+  },
+  "dataset": "mnist",
+  "files": {
+    "mnist_pca_c4dcdd3e05ed.npz": "0b76e39f10cac533ef9ea18708b5f0295bd24c499d312837f0109035bd2333d6"
+  },
+  "order_sha256": "4ee7e9fb3e9b8ca80ef452faee646af1e8463b601c306ab96e518aa428dc2fed",
+  "shapes": {
+    "test": [
+      4800,
+      16
+    ],
+    "train": [
+      54096,
+      16
+    ],
+    "val": [
+      1104,
+      16
+    ]
+  }
+}

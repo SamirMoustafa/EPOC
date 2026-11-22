@@ -1,0 +1,476 @@
+[
+  {
+    "baseline": {
+      "expected_K": 45,
+      "expected_NMI": 0.898,
+      "measured_K": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "measured_NMI_mean": 0.898329097013878,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "gauss_2d",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 45,
+      "expected_NMI": 0.898,
+      "measured_K": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "measured_NMI_mean": 0.898329097013878,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "gauss_2d",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 64,
+      "expected_NMI": 0.634,
+      "measured_K": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "measured_NMI_mean": 0.6344428251903844,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "gauss_10d",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 64,
+      "expected_NMI": 0.634,
+      "measured_K": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "measured_NMI_mean": 0.6344428251903844,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "gauss_10d",
+    "experiment": "cap-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 64,
+      "expected_NMI": 0.634,
+      "measured_K": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "measured_NMI_mean": 0.6344428251903844,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "gauss_10d",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 107,
+      "expected_NMI": 0.516,
+      "measured_K": [
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107
+      ],
+      "measured_NMI_mean": 0.5159997655509779,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "mnist",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 107,
+      "expected_NMI": 0.516,
+      "measured_K": [
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107,
+        107
+      ],
+      "measured_NMI_mean": 0.5159997655509779,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "mnist",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 22,
+      "expected_NMI": 0.514,
+      "measured_K": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "measured_NMI_mean": 0.5131388137910111,
+      "passed": false,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "fashion_mnist",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 22,
+      "expected_NMI": 0.514,
+      "measured_K": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "measured_NMI_mean": 0.5131388137910111,
+      "passed": false,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "fashion_mnist",
+    "experiment": "batch-sensitivity",
+    "status": "incomplete"
+  },
+  {
+    "baseline": {
+      "expected_K": 512,
+      "expected_NMI": 0.448,
+      "measured_K": [
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "measured_NMI_mean": 0.44822041179131317,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "infmnist",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 512,
+      "expected_NMI": 0.448,
+      "measured_K": [
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "measured_NMI_mean": 0.44822041179131317,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "infmnist",
+    "experiment": "cap-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 512,
+      "expected_NMI": 0.448,
+      "measured_K": [
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "measured_NMI_mean": 0.44822041179131317,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "infmnist",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 225,
+      "expected_NMI": 0.612,
+      "measured_K": [
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225
+      ],
+      "measured_NMI_mean": 0.6119984795973873,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "imagenet100",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 225,
+      "expected_NMI": 0.612,
+      "measured_K": [
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225,
+        225
+      ],
+      "measured_NMI_mean": 0.6119984795973873,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "imagenet100",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  },
+  {
+    "baseline": null,
+    "dataset": "imagenet1k",
+    "experiment": "coverage",
+    "status": "incomplete"
+  },
+  {
+    "baseline": null,
+    "dataset": "imagenet1k",
+    "experiment": "cap-sensitivity",
+    "status": "incomplete"
+  },
+  {
+    "baseline": null,
+    "dataset": "imagenet1k",
+    "experiment": "batch-sensitivity",
+    "status": "incomplete"
+  },
+  {
+    "baseline": {
+      "expected_K": 32,
+      "expected_NMI": 0.224,
+      "measured_K": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "measured_NMI_mean": 0.2203037074039552,
+      "passed": false,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "covertype",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 32,
+      "expected_NMI": 0.224,
+      "measured_K": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "measured_NMI_mean": 0.2203037074039552,
+      "passed": false,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "covertype",
+    "experiment": "cap-sensitivity",
+    "status": "incomplete"
+  },
+  {
+    "baseline": {
+      "expected_K": 32,
+      "expected_NMI": 0.224,
+      "measured_K": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "measured_NMI_mean": 0.2203037074039552,
+      "passed": false,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "covertype",
+    "experiment": "batch-sensitivity",
+    "status": "incomplete"
+  },
+  {
+    "baseline": {
+      "expected_K": 219,
+      "expected_NMI": 0.6,
+      "measured_K": [
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219
+      ],
+      "measured_NMI_mean": 0.6002779441753762,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "kddcup99",
+    "experiment": "coverage",
+    "status": "completed"
+  },
+  {
+    "baseline": {
+      "expected_K": 219,
+      "expected_NMI": 0.6,
+      "measured_K": [
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219,
+        219
+      ],
+      "measured_NMI_mean": 0.6002779441753762,
+      "passed": true,
+      "software_fingerprint": "6bf2ef2525fd908cda31f38ab781350209df901a397b482e8091fb4dd2891dd1"
+    },
+    "dataset": "kddcup99",
+    "experiment": "batch-sensitivity",
+    "status": "completed"
+  }
+]

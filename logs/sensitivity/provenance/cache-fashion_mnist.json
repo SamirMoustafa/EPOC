@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 10,
+    "train": 10,
+    "val": 10
+  },
+  "dataset": "fashion_mnist",
+  "files": {
+    "openml_pca_d86af605788a.npz": "78fad2e5fb12ae8fc818acd2dad3ec4dadad2a330015e43fdcbcb99f502281a4"
+  },
+  "order_sha256": "d4302c9d9f66d1648d5d04a32db2d4fdbed1a511737e1b230952bf4a85b64ab6",
+  "shapes": {
+    "test": [
+      5600,
+      16
+    ],
+    "train": [
+      63112,
+      16
+    ],
+    "val": [
+      1288,
+      16
+    ]
+  }
+}

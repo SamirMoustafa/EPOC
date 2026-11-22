@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "test": 50,
+    "train": 50,
+    "val": 49
+  },
+  "dataset": "gauss_2d",
+  "files": {
+    "gmm_9c518b0a8a83.npz": "43747ff4919fac99c17021bd34acba4fabc5c51a5ef614e19bae00ca1162e6ec"
+  },
+  "order_sha256": "90809d62135e685a64cfc73ddad8d66799ea764725a08953bcfd5579f26c75bc",
+  "shapes": {
+    "test": [
+      80000,
+      2
+    ],
+    "train": [
+      901600,
+      2
+    ],
+    "val": [
+      18400,
+      2
+    ]
+  }
+}
