@@ -33,6 +33,21 @@
  * (~1e-13 relative); certified labels are exactly the sequential labels
  * (Cor. 4.17), and uncertified labels are fixed by verification against
  * on-demand prefix states.
+ *
+ * Metrics. Speculation, verification, repair, commit and creation do not
+ * depend on the metric. The metric fixes what a centroid is and how a point is
+ * scored against it. That code carries the comment "metric hook":
+ *   _speculate                                    labels against the frozen snapshot
+ *   certificate and commit (partial_fit)          drift bound, state update after the batch
+ *   _prefix_center_at, _verify_label_lazy         centroid before row i, nearest at that state
+ *   _nearest_one                                  nearest centroid and its distance (creation, predict)
+ *   _ensure_initialized, _maybe_create_cluster    state of a new centroid
+ * Each hook starts with a one-line dispatch on metric_. The Euclidean code is the
+ * fall-through, and every other metric keeps its hooks together in one block
+ * ("Cosine hooks"). A distance, wherever the code calls it sq or worst_sq, is in the
+ * units of lambda_. The paper proves the certificate and the rounding bounds for
+ * squared Euclidean distance only, so a metric without such a proof runs with the
+ * certificate off and verifies every point.
  */
 
 #include <algorithm>
@@ -40,6 +55,7 @@
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -55,9 +71,21 @@ namespace py = pybind11;
 
 namespace {
 
+/** The distance behind lambda_. A new metric adds an enumerator, a case in
+ * parse_metric, and its hooks (see "Metrics" in the file header). */
+enum class Metric { Euclidean, Cosine };
+
+Metric parse_metric(const std::string &name) {
+  if (name == "euclidean")
+    return Metric::Euclidean;
+  if (name == "cosine")
+    return Metric::Cosine;
+  throw std::invalid_argument("unknown metric '" + name + "'");
+}
+
 class GemmEPOCEngine {
 public:
-  GemmEPOCEngine(double lambda, int maximum_centroids) : lambda_(lambda), maximum_centroids_(maximum_centroids) {
+  GemmEPOCEngine(double lambda, int maximum_centroids, const std::string &metric) : lambda_(lambda), maximum_centroids_(maximum_centroids), metric_(parse_metric(metric)) {
     if (maximum_centroids <= 0) {
       throw std::invalid_argument("maximum_centroids must be >= 1");
     }
@@ -95,7 +123,7 @@ public:
     // A priori uniform drift bound (Prop. 4.12); drift < 0 marks "no bound".
     double drift = -1.0;
     double load = -1.0;
-    {
+    if (metric_ == Metric::Euclidean) { // metric hook: Prop. 4.12 is proven for squared Euclidean distance only
       const double min_count = *std::min_element(counts_.begin(), counts_.end());
       load = std::log1p(static_cast<double>(n) / min_count);
       if (load < 1.0) {
@@ -168,6 +196,10 @@ public:
 
     // Commit: apply Corollary 4.3 (O(Kd), no prefix states needed).
     for (int k = 0; k < k_; ++k) {
+      if (metric_ == Metric::Cosine) { // metric hook
+        _commit_cosine(k);
+        continue;
+      }
       const double m_k = static_cast<double>(members_buf_[k].size());
       const double n_new = counts_[k] + m_k;
       double *center = centers_.data() + static_cast<std::size_t>(k) * d_;
@@ -229,6 +261,8 @@ private:
     for (int dim = 0; dim < d_; ++dim) {
       centers_[dim] = data[idx * d_ + dim];
     }
+    if (metric_ == Metric::Cosine) // metric hook
+      _open_cosine(0, data + static_cast<std::size_t>(idx) * d_);
     counts_ = {1.0};
     initialized_ = true;
   }
@@ -296,6 +330,8 @@ private:
       for (int dim = 0; dim < d_; ++dim) {
         new_center[dim] = data[worst_row * d_ + dim];
       }
+      if (metric_ == Metric::Cosine) // metric hook
+        _open_cosine(k_, data + static_cast<std::size_t>(worst_row) * d_);
       counts_.resize(k_ + 1);
       counts_[k_] = 1.0;
       k_++;
@@ -303,6 +339,8 @@ private:
   }
 
   std::pair<int, double> _nearest_one(const double *point, int d) const {
+    if (metric_ == Metric::Cosine) // metric hook
+      return _nearest_one_cosine(point, d);
     double best = std::numeric_limits<double>::infinity();
     int best_idx = 0;
     for (int k = 0; k < k_; ++k) {
@@ -333,6 +371,8 @@ private:
    * from the clustering state's perspective.
    */
   void _speculate(const double *data, int n, std::vector<std::int64_t> &labels, std::vector<double> &margins, std::vector<double> &d0, double &worst_sq, double &eta) const {
+    if (metric_ == Metric::Cosine) // metric hook
+      return _speculate_cosine(data, n, labels, margins);
     std::fill(margins.begin(), margins.end(), std::numeric_limits<double>::infinity());
     worst_sq = 0.0;
     eta = 0.0;
@@ -400,6 +440,8 @@ private:
    * Fills `center_out` (size d_). Called only for uncertified points (Stage 2 lazy path).
    */
   void _prefix_center_at(const double *data, int k, int before_row, double *center_out) const {
+    if (metric_ == Metric::Cosine) // metric hook
+      return _prefix_center_cosine(data, k, before_row, center_out);
     const double n0 = counts_[k];
     const double *mu0 = centers_.data() + static_cast<std::size_t>(k) * d_;
     // Running weighted sum: start from n0 * mu_k^0.
@@ -426,6 +468,8 @@ private:
    * Uses on-demand prefix computation (lazy, Stage 2). */
   int _verify_label_lazy(const double *data, const double *point, int row) const {
     verify_scratch_.resize(static_cast<std::size_t>(d_));
+    if (metric_ == Metric::Cosine) // metric hook
+      return _verify_label_cosine(data, point, row);
     double best = std::numeric_limits<double>::infinity();
     int best_idx = 0;
     for (int k = 0; k < k_; ++k) {
@@ -481,13 +525,134 @@ private:
     return corrected;
   }
 
+  // ---- Cosine hooks ----------------------------------------------------------------------------
+  // Rows are unit vectors (the Python wrapper normalises them). A cluster keeps the running sum s_k
+  // of its rows (sums_) and the direction c_k = s_k / ||s_k|| (centers_). A row goes to the cluster
+  // with the largest x.c_k, ties to the smallest index, and its distance is 1 - x.c_k, in [0, 2]. A
+  // resultant that cancels to zero has no direction: c_k is the zero vector until a row joins the
+  // cluster. Cosine runs without a drift certificate, so every point goes through verification.
+
+  static double _dot(const double *a, const double *b, int d) {
+    double s = 0.0;
+    for (int i = 0; i < d; ++i) {
+      s += a[i] * b[i];
+    }
+    return s;
+  }
+
+  /** out = s / ||s||, or the zero vector when s is zero. Safe when out aliases s. */
+  static void _unit(const double *s, double *out, int d) {
+    double sq = 0.0;
+    for (int i = 0; i < d; ++i) {
+      sq += s[i] * s[i];
+    }
+    if (sq > 0.0) {
+      const double norm = std::sqrt(sq);
+      for (int i = 0; i < d; ++i) {
+        out[i] = s[i] / norm;
+      }
+    } else {
+      std::fill(out, out + d, 0.0);
+    }
+  }
+
+  /** State of cluster `slot` opened at `row`: its sum is the row, its direction the unit row. */
+  void _open_cosine(int slot, const double *row) {
+    sums_.resize(static_cast<std::size_t>(slot + 1) * d_);
+    double *s = sums_.data() + static_cast<std::size_t>(slot) * d_;
+    std::copy(row, row + d_, s);
+    _unit(s, centers_.data() + static_cast<std::size_t>(slot) * d_, d_);
+  }
+
+  /** Labels against the snapshot directions: one GEMM X C^T, then the row-wise argmax. Fills labels
+   * only; margins stay +inf because no certificate reads them. */
+  void _speculate_cosine(const double *data, int n, std::vector<std::int64_t> &labels, std::vector<double> &margins) const {
+    std::fill(margins.begin(), margins.end(), std::numeric_limits<double>::infinity());
+#ifdef HAS_CBLAS
+    const std::size_t K = static_cast<std::size_t>(k_);
+    gram_.resize(static_cast<std::size_t>(n) * K);
+    gemm_data_centers_transposed(data, n, d_, centers_.data(), k_, gram_.data());
+#endif
+#pragma omp parallel for if (use_parallel(n)) schedule(static)
+    for (int i = 0; i < n; ++i) {
+      double best = -std::numeric_limits<double>::infinity();
+      int best_idx = 0;
+      for (int k = 0; k < k_; ++k) {
+#ifdef HAS_CBLAS
+        const double sim = gram_[static_cast<std::size_t>(i) * K + static_cast<std::size_t>(k)];
+#else
+        const double sim = _dot(data + static_cast<std::size_t>(i) * d_, centers_.data() + static_cast<std::size_t>(k) * d_, d_);
+#endif
+        if (sim > best) {
+          best = sim;
+          best_idx = k;
+        }
+      }
+      labels[static_cast<std::size_t>(i)] = best_idx;
+    }
+  }
+
+  std::pair<int, double> _nearest_one_cosine(const double *point, int d) const {
+    double best = -std::numeric_limits<double>::infinity();
+    int best_idx = 0;
+    for (int k = 0; k < k_; ++k) {
+      const double sim = _dot(centers_.data() + static_cast<std::size_t>(k) * d, point, d);
+      if (sim > best) {
+        best = sim;
+        best_idx = k;
+      }
+    }
+    return {best_idx, 1.0 - best};
+  }
+
+  /** Direction of cluster k just before row `before_row`: the unit vector of its sum then. */
+  void _prefix_center_cosine(const double *data, int k, int before_row, double *center_out) const {
+    const double *s0 = sums_.data() + static_cast<std::size_t>(k) * d_;
+    std::copy(s0, s0 + d_, center_out);
+    for (int row : members_buf_[k]) {
+      if (row >= before_row)
+        break;
+      const double *pt = data + static_cast<std::size_t>(row) * d_;
+      for (int dim = 0; dim < d_; ++dim) {
+        center_out[dim] += pt[dim];
+      }
+    }
+    _unit(center_out, center_out, d_);
+  }
+
+  int _verify_label_cosine(const double *data, const double *point, int row) const {
+    double best = -std::numeric_limits<double>::infinity();
+    int best_idx = 0;
+    for (int k = 0; k < k_; ++k) {
+      _prefix_center_cosine(data, k, row, verify_scratch_.data());
+      const double sim = _dot(verify_scratch_.data(), point, d_);
+      if (sim > best) {
+        best = sim;
+        best_idx = k;
+      }
+    }
+    return best_idx;
+  }
+
+  /** Adds the batch's members to the sum of cluster k and refreshes its direction. */
+  void _commit_cosine(int k) {
+    double *s = sums_.data() + static_cast<std::size_t>(k) * d_;
+    for (int dim = 0; dim < d_; ++dim) {
+      s[dim] += total_sums_buf_[k][dim];
+    }
+    _unit(s, centers_.data() + static_cast<std::size_t>(k) * d_, d_);
+    counts_[k] += static_cast<double>(members_buf_[k].size());
+  }
+
   double lambda_;
   int maximum_centroids_;
+  Metric metric_;
   bool initialized_ = false;
   int k_ = 0;
   int d_ = 0;
   std::vector<double> centers_;
   std::vector<double> counts_;
+  std::vector<double> sums_; // cosine only: per-cluster sum of rows, K x d
   std::vector<int> repair_history_;
   std::vector<double> certified_history_;
   std::vector<double> load_history_;
@@ -516,7 +681,7 @@ namespace epoc {
 
 void bind_gemm_epoc_solver(py::module_ &m) {
   py::class_<GemmEPOCEngine>(m, "GemmEPOCEngine")
-      .def(py::init<double, int>(), py::arg("lambda_"), py::arg("maximum_centroids"))
+      .def(py::init<double, int, std::string>(), py::arg("lambda_"), py::arg("maximum_centroids"), py::arg("metric") = "euclidean")
       .def("partial_fit", &GemmEPOCEngine::partial_fit, py::arg("features"), py::arg("_start_index") = -1)
       .def("predict", &GemmEPOCEngine::predict, py::arg("features"))
       .def_property_readonly("cluster_centers_", &GemmEPOCEngine::get_centers)

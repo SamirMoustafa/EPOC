@@ -8,7 +8,8 @@ centroid and updates that centroid before the next point (MacQueen). After the
 batch it opens at most one new centroid: the point farthest from the updated
 codebook, if its squared distance exceeds ``lambda_`` (delayed creation,
 Dinari & Freifeld, UAI 2022). Each assignment depends on all earlier ones, so a
-batch cannot be labeled in parallel directly.
+batch cannot be labeled in parallel directly. The distance is the squared
+Euclidean distance by default; ``metric`` selects another (see ``metrics.py``).
 
 This package implements GEMM-EPOC. It labels a batch in parallel against a
 frozen snapshot, with distances from one BLAS matrix multiplication. It
@@ -29,6 +30,7 @@ import numpy as np
 from tqdm import tqdm
 
 from ._solver_cpp import GemmEPOCEngine as _CppEngine
+from .metrics import Metric, get_metric
 
 # ---------------------------------------------------------------------------
 # Public data types
@@ -55,21 +57,24 @@ class SolutionStep:
 @dataclass
 class Solution:
     steps: list[SolutionStep]
-    distortion: float  # final sum of squared distances
+    distortion: float  # final sum of distances to the assigned centroids, in the units of lambda_
 
 
 @dataclass
 class EPOCConfig:
-    """Hyperparameters for ``fit``. All values must be supplied by the caller."""
+    """Hyperparameters for ``fit``. The caller supplies all values except ``metric``."""
 
     lambda_: float
-    """λ: squared-distance threshold for delayed cluster creation."""
+    """λ: distance threshold for delayed cluster creation, in the units of ``metric``."""
 
     maximum_centroids: int
     """Hard cap on terminal codebook size K."""
 
     random_state: int
     """Seed for choosing the first centroid in batch B_1."""
+
+    metric: str = "euclidean"
+    """Distance behind λ: ``"euclidean"`` (squared distance) or ``"cosine"``; see ``metrics.py``."""
 
 
 def _batch_features(instance: BatchedInstance, batch_index: int) -> tuple[list[int], np.ndarray]:
@@ -85,12 +90,10 @@ def _cumulative_keys(instance: BatchedInstance, through_batch: int) -> list[int]
     return keys
 
 
-def _distortion(instance: BatchedInstance, labels: dict[int, int], centroids: np.ndarray) -> float:
-    total = 0.0
-    for key, cluster_id in labels.items():
-        diff = instance.features[key] - centroids[cluster_id]
-        total += float(np.dot(diff, diff))
-    return total
+def _distortion(instance: BatchedInstance, labels: dict[int, int], centroids: np.ndarray, metric: Metric) -> float:
+    keys = list(labels)
+    features = metric.prepare(np.array([instance.features[key] for key in keys], dtype=np.float64))
+    return float(metric.distance(features, centroids[[labels[key] for key in keys]]).sum())
 
 
 def fit(instance: BatchedInstance, config: EPOCConfig, *, verbose: bool = False) -> Solution:
@@ -99,7 +102,7 @@ def fit(instance: BatchedInstance, config: EPOCConfig, *, verbose: bool = False)
     All hyperparameters are taken from ``config`` (supplied by the caller).
     When ``verbose`` is true, show a per-batch progress bar on stderr.
     """
-    model = EPOC(lambda_=config.lambda_, maximum_centroids=config.maximum_centroids, random_state=config.random_state)
+    model = EPOC(lambda_=config.lambda_, maximum_centroids=config.maximum_centroids, random_state=config.random_state, metric=config.metric)
     steps: list[SolutionStep] = []
     batch_indices = range(len(instance.batches))
     if verbose:
@@ -117,7 +120,7 @@ def fit(instance: BatchedInstance, config: EPOCConfig, *, verbose: bool = False)
 
     assert model.cluster_centers_ is not None
     final_labels = steps[-1].labels
-    distortion = _distortion(instance, final_labels, model.cluster_centers_)
+    distortion = _distortion(instance, final_labels, model.cluster_centers_, get_metric(config.metric))
     return Solution(steps=steps, distortion=distortion)
 
 
@@ -134,29 +137,53 @@ class EPOC:
     delayed creation. Centers equal the sequential trajectory up to
     floating-point rounding. The random generator stays in Python so the
     first-centroid pick matches NumPy's PCG64 exactly.
+
+    ``metric`` selects the distance behind ``lambda_`` (see ``metrics.py``).
+    Every batch must be finite, 2-D and have the dimension of the first batch;
+    a rejected batch leaves the model unchanged.
     """
 
-    def __init__(self, *, lambda_: float, maximum_centroids: int, random_state: int = 0, _start_index: int | None = None) -> None:
+    def __init__(self, *, lambda_: float, maximum_centroids: int, random_state: int = 0, metric: str = "euclidean", _start_index: int | None = None) -> None:
+        self._metric = get_metric(metric)
+        self._metric.check_lambda(lambda_)
         self._generator = np.random.default_rng(random_state)
         self._start_index = _start_index
         self._first_batch = True
-        self._engine = _CppEngine(lambda_, maximum_centroids)
+        self._dim: int | None = None
+        self._engine = _CppEngine(lambda_, maximum_centroids, self._metric.kernel)
+
+    def _as_batch(self, features: np.ndarray) -> np.ndarray:
+        """Validate ``features`` and return them prepared for the engine: contiguous float64, metric-prepared."""
+        x = np.ascontiguousarray(features, dtype=np.float64)
+        if x.ndim != 2 or x.shape[1] == 0:
+            raise ValueError(f"features must be 2-D (n_points, n_dims) with n_dims >= 1, got shape {x.shape}")
+        if self._dim is not None and x.shape[1] != self._dim:
+            raise ValueError(f"features have {x.shape[1]} dimensions, but the model was fitted on {self._dim}")
+        if not np.isfinite(x).all():
+            raise ValueError("features must be finite (no NaN or infinity)")
+        return np.ascontiguousarray(self._metric.prepare(x))
 
     def partial_fit(self, features: np.ndarray) -> None:
         if len(features) == 0:
             return
+        batch = self._as_batch(features)
         if self._first_batch:
-            start = self._start_index if self._start_index is not None else int(self._generator.integers(len(features)))
-            self._engine.partial_fit(features, start)
+            start = self._start_index if self._start_index is not None else int(self._generator.integers(len(batch)))
+            self._engine.partial_fit(batch, start)
             self._first_batch = False
+            self._dim = batch.shape[1]
         else:
-            self._engine.partial_fit(features)
+            self._engine.partial_fit(batch)
 
     def predict(self, features: np.ndarray) -> np.ndarray:
-        return self._engine.predict(features)
+        if self._dim is None:
+            raise RuntimeError("the model has no centroids yet: call partial_fit first")
+        return self._engine.predict(self._as_batch(features))
 
     @property
     def cluster_centers_(self) -> np.ndarray | None:
+        """Centroids, ``None`` before the first batch. Means for ``"euclidean"``; for ``"cosine"``, the unit
+        direction of each cluster's summed rows (the zero vector when that sum cancels exactly)."""
         return self._engine.cluster_centers_
 
     @property
@@ -167,19 +194,21 @@ class EPOC:
     @property
     def certified_history_(self) -> list[float]:
         """Fraction of points per batch certified by the a priori drift bound
-        (Proposition 4.12, Corollary 4.17) and hence exempt from verification."""
+        (Proposition 4.12, Corollary 4.17) and hence exempt from verification.
+        For ``"cosine"`` there is no certificate: ``0.0``, or ``1.0`` while K = 1."""
         return self._engine.certified_history_
 
     @property
     def load_history_(self) -> list[float]:
         """Per-batch load factor L = ln(1 + b / min_k n_k^0). L < 1 is the
-        validity condition for the a priori drift bound (Proposition 4.12)."""
+        validity condition for the a priori drift bound (Proposition 4.12).
+        ``-1.0`` for a metric without that bound (``"cosine"``)."""
         return self._engine.load_history_
 
     @property
     def drift_history_(self) -> list[float]:
         """Per-batch a priori uniform drift bound Δ (Proposition 4.12).
-        ``-1.0`` when the bound is invalid (L ≥ 1 or K = 1)."""
+        ``-1.0`` when the bound is invalid (L ≥ 1 or K = 1) or the metric has none (``"cosine"``)."""
         return self._engine.drift_history_
 
     @property
