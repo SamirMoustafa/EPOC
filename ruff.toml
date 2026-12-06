@@ -1,0 +1,25 @@
+# uv run ruff check --fix ./ && uv run ruff format ./
+target-version = "py312"
+line-length = 320
+src = ["."]
+
+# Hard exclude virtualenv, build artifacts, and third-party vendored code.
+exclude = [
+  ".git",
+  ".venv",
+  ".uv-cache",
+  "__pycache__",
+  "build",
+  "dist",
+  "*.egg-info",
+  "dependencies",
+  "paper_code",
+]
+
+[lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF", "C4", "PIE", "RET", "PERF", "FURB"]
+
+[lint.per-file-ignores]
+"scripts/*.py" = ["E402"]  # sys.path.insert before repo-root imports
+
+[lint.isort]

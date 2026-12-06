@@ -1,0 +1,58 @@
+# LaTeX build artifacts
+docs/.latexmkrc
+*.aux
+*.log
+*.out
+*.txt
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.pdf
+*.DS_Store
+
+# Keep manuscript experiment logs trackable (override *.txt above).
+!logs/
+!logs/**/
+!logs/**/*.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.cache/
+.python-version
+
+# Python build artifacts (setup.py / wheels / compiled extensions)
+build/
+dist/
+*.egg-info/
+*.egg
+*.so
+*.pyd
+*.o
+*.obj
+.eggs/
+
+# generated figures
+plot/
+
+# external data (manual downloads)
+data/external/
+
+# project-local assistant notes
+memory/
+
+# docs not pushed
+README.md
+# docs/literature_review/md/*.md
+
+# peer-review artifacts (keep docs/literature_review/)
+logs/review/
+logs/reviews/
+/review_*.md
