@@ -2,27 +2,37 @@
  * GEMM-EPOC: GEMM speculation + lazy on-demand prefix verification
  * (Sections 4.5-4.7 of the paper).
  *
- * Same certify / verify / repair structure as ``epoc_solver.cpp``, with three
- * relaxations that trade bit-exactness of intermediate arithmetic for speed
- * while keeping the verified-label semantics:
+ * Speculate / certify / verify / repair, per batch. Relative to replaying
+ * exact prefix states, it trades bit-exactness of intermediate arithmetic for
+ * speed while keeping the verified-label semantics:
  *
- *   Round 0   : distances via one fp64 BLAS GEMM (||x-c||^2 = ||x||^2 -
+ *   Round 0   : speculative labels against the start-of-batch snapshot, with
+ *               distances via one fp64 BLAS GEMM (||x-c||^2 = ||x||^2 -
  *               2 x.c + ||c||^2, CBLAS when available; naive fallback).
  *               GEMM-rounded distances differ from the naive loop by at most
- *               eta (Lemma 4.16); the certificate threshold is inflated to
- *               2*Delta + 4*eta so certified labels remain provably the
- *               sequential online labels (Corollary 4.17).
+ *               eta (Lemma 4.16).
+ *   Certify   : the a priori drift bound of Prop. 4.12 (Delta = D0*L/(1-L)
+ *               when L = ln(1 + b/min_k n_k^0) < 1) certifies every point
+ *               whose snapshot margin exceeds 2*Delta + 4*eta (Corollary
+ *               4.17). Certified points skip verification: their speculated
+ *               labels are provably the sequential labels.
  *   Step 2    : lazy on-demand prefix centers (Corollary 4.4) — for each
  *               uncertified point i, _prefix_center_at walks the sorted
  *               member list for each cluster up to row i; no prefix-state
  *               matrix is materialised.  O(Kd) commit via Corollary 4.3.
+ *   Steps 3-4 : earliest-mismatch verification over uncertified points only,
+ *               then repair of that label. Labels before the earliest
+ *               mismatch already equal the sequential labels (Lemma 4.5) and
+ *               each repair strictly advances it (Lemma 4.6), so the next
+ *               scan resumes after the repaired position.
  *   Creation  : delayed worst-point search pruned by the drift bound
- *               (Lemma 4.14 / Corollary 4.15), with eta-widened cutoffs to
- *               absorb GEMM rounding in d0.
+ *               (Lemma 4.14 / Corollary 4.15), with eta-widened cutoffs
+ *               (Corollary 4.18) to absorb GEMM rounding in d0.
  *
- * Centers agree with ``online`` up to floating-point rounding (~1e-13
- * relative); certified labels are exactly the online labels (Cor. 4.17), and
- * uncertified labels are fixed by verification against on-demand prefix states.
+ * Centers agree with the sequential trajectory up to floating-point rounding
+ * (~1e-13 relative); certified labels are exactly the sequential labels
+ * (Cor. 4.17), and uncertified labels are fixed by verification against
+ * on-demand prefix states.
  */
 
 #include <algorithm>
@@ -45,9 +55,9 @@ namespace py = pybind11;
 
 namespace {
 
-class GemmEPOCMiniBatchPDCDPMeans {
+class GemmEPOCEngine {
 public:
-  GemmEPOCMiniBatchPDCDPMeans(double lambda, int maximum_centroids) : lambda_(lambda), maximum_centroids_(maximum_centroids) {
+  GemmEPOCEngine(double lambda, int maximum_centroids) : lambda_(lambda), maximum_centroids_(maximum_centroids) {
     if (maximum_centroids <= 0) {
       throw std::invalid_argument("maximum_centroids must be >= 1");
     }
@@ -502,19 +512,19 @@ private:
 
 } // namespace
 
-namespace parallel_online_minibatch_dp_means {
+namespace epoc {
 
 void bind_gemm_epoc_solver(py::module_ &m) {
-  py::class_<GemmEPOCMiniBatchPDCDPMeans>(m, "GemmEPOCMiniBatchPDCDPMeans")
+  py::class_<GemmEPOCEngine>(m, "GemmEPOCEngine")
       .def(py::init<double, int>(), py::arg("lambda_"), py::arg("maximum_centroids"))
-      .def("partial_fit", &GemmEPOCMiniBatchPDCDPMeans::partial_fit, py::arg("features"), py::arg("_start_index") = -1)
-      .def("predict", &GemmEPOCMiniBatchPDCDPMeans::predict, py::arg("features"))
-      .def_property_readonly("cluster_centers_", &GemmEPOCMiniBatchPDCDPMeans::get_centers)
-      .def_property_readonly("repair_history_", &GemmEPOCMiniBatchPDCDPMeans::repair_history)
-      .def_property_readonly("certified_history_", &GemmEPOCMiniBatchPDCDPMeans::certified_history)
-      .def_property_readonly("load_history_", &GemmEPOCMiniBatchPDCDPMeans::load_history)
-      .def_property_readonly("drift_history_", &GemmEPOCMiniBatchPDCDPMeans::drift_history)
-      .def_property_readonly("eta_history_", &GemmEPOCMiniBatchPDCDPMeans::eta_history);
+      .def("partial_fit", &GemmEPOCEngine::partial_fit, py::arg("features"), py::arg("_start_index") = -1)
+      .def("predict", &GemmEPOCEngine::predict, py::arg("features"))
+      .def_property_readonly("cluster_centers_", &GemmEPOCEngine::get_centers)
+      .def_property_readonly("repair_history_", &GemmEPOCEngine::repair_history)
+      .def_property_readonly("certified_history_", &GemmEPOCEngine::certified_history)
+      .def_property_readonly("load_history_", &GemmEPOCEngine::load_history)
+      .def_property_readonly("drift_history_", &GemmEPOCEngine::drift_history)
+      .def_property_readonly("eta_history_", &GemmEPOCEngine::eta_history);
 }
 
-} // namespace parallel_online_minibatch_dp_means
+} // namespace epoc

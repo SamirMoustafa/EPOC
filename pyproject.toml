@@ -1,20 +1,44 @@
+[build-system]
+requires = ["setuptools>=77", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "parallel-online-minibatch-dp-means"
+name = "epoc"
 version = "0.1.0"
-description = "EPOC: Exact Parallel Online Clustering. Parallel online mini-batch DP-Means that reproduces the sequential trajectory exactly."
+description = "EPOC: Exact Parallel Online Clustering. Parallel online mini-batch DP-Means (GEMM-EPOC) that reproduces the sequential trajectory up to floating-point rounding."
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Samir Moustafa" }]
+keywords = ["clustering", "online clustering", "streaming", "dp-means", "mini-batch", "parallel", "gemm", "blas", "openmp", "pybind11"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.26",
     "tqdm>=4.66",
 ]
 
-[build-system]
-requires = ["setuptools>=64", "wheel", "pybind11>=2.11"]
-build-backend = "setuptools.build_meta"
+[project.urls]
+Homepage = "https://github.com/SamirMoustafa/EPOC"
+Paper = "https://doi.org/10.1145/3862868.3871120"
+Source = "https://github.com/SamirMoustafa/EPOC"
+Issues = "https://github.com/SamirMoustafa/EPOC/issues"
 
 [tool.setuptools]
-packages = ["parallel_online_minibatch_dp_means"]
+packages = ["epoc"]
 
 [dependency-groups]
 dev = [

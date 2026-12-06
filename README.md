@@ -1,90 +1,84 @@
 # EPOC: Exact Parallel Online Clustering
 
-Parallel online mini-batch DP-Means that reproduces the sequential *Online* clustering trajectory exactly.
+Parallel online mini-batch DP-Means that reproduces the sequential clustering trajectory up to floating-point rounding.
 
-Points arrive in batches. The sequential reference, **Online**, assigns each point of a batch to its nearest centroid, updates that centroid before the next point, and after the batch opens at most one new centroid when the farthest point lies more than `lambda_` from the codebook. Each assignment depends on all earlier ones, so the batch cannot be labeled in parallel directly.
+Points arrive in batches. The sequential algorithm assigns each point of a batch to its nearest centroid, updates that centroid before the next point, and after the batch opens at most one new centroid when the farthest point lies more than `lambda_` from the codebook. Each assignment depends on all earlier ones, so the batch cannot be labeled in parallel directly.
 
-**EPOC** labels the whole batch in parallel against a frozen snapshot, reconstructs the centroid states those labels would induce, verifies every label against its reconstructed state, and repairs the earliest mismatch until none is left. The result is the Online trajectory, bit for bit, under a fixed floating-point configuration. **GEMM-EPOC** does the speculation with matrix multiplication and keeps verified-label semantics under explicit rounding bounds.
+**EPOC** labels the whole batch in parallel against a frozen snapshot, with distances from one matrix multiplication (GEMM). A drift certificate marks the labels that provably cannot change. The remaining labels are verified against centroid states reconstructed on demand, and the earliest mismatch is repaired until none is left. Certified labels equal the sequential labels under explicit rounding bounds, and the centroids agree with the sequential trajectory up to floating-point rounding (in the paper's experiments the largest gap is between 2.3e-13 and 8.8e-12). They are not bit-identical to a sequential run.
 
 > Samir Moustafa. 2027. *EPOC: Exact Parallel Online Clustering.* In Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '27). https://doi.org/10.1145/3862868.3871120
 
-## Variants
-
-| `variant=` | What it is | Relation to `online` |
-| --- | --- | --- |
-| `"online"` | Sequential reference (MacQueen update, delayed creation) | the reference |
-| `"epoc"` | Parallel speculate, verify, repair | bit-identical |
-| `"gemm_epoc"` | GEMM speculation, rounding-aware certificates | equal up to floating-point rounding |
-| `"speculate_only"` | EPOC without verify/repair (the "NoRepair" ablation) | not equal in general |
-
 ## Install
 
-You need Python 3.10 to 3.12 and a C++17 compiler with OpenMP (on macOS: `brew install libomp`). A BLAS library is optional: the build uses Apple Accelerate on macOS, or MKL or OpenBLAS when `pkg-config` finds them. `build/setup.log` records what the build picked.
+You need Python 3.10 or newer and a C++17 compiler with OpenMP (on macOS: `brew install libomp`). The GEMM step uses Apple Accelerate on macOS, or MKL or OpenBLAS when `pkg-config` finds them. Without a BLAS library the build falls back to plain loops, which is slower. `build/setup.log` records what the build picked.
+
+With [uv](https://docs.astral.sh/uv/), straight from GitHub:
+
+```bash
+uv add git+https://github.com/SamirMoustafa/EPOC          # add to a uv project
+uv pip install git+https://github.com/SamirMoustafa/EPOC  # or install into the active environment
+```
+
+To work on the code:
 
 ```bash
 git clone https://github.com/SamirMoustafa/EPOC.git
 cd EPOC
-uv sync                  # or: pip install .
+uv sync                  # or: pip install -e .
 ```
 
-The extension is built with `-O3` and without `-ffast-math`. Keep it that way: the exactness guarantee of `epoc` assumes IEEE semantics.
+The extension is built with `-O3` and without `-ffast-math`. Keep it that way: the rounding bounds assume IEEE semantics.
 
 ## Quick start
 
 ```python
 import numpy as np
-from parallel_online_minibatch_dp_means import MiniBatchPDCDPMeans
+from epoc import EPOC
 
 dim = 64
 rng = np.random.default_rng(0)
 means = rng.normal(scale=50.0, size=(4, dim))  # data around four well-separated centers
 batches = [means[rng.integers(4, size=512)] + rng.normal(size=(512, dim)) for _ in range(20)]
 
-kwargs = dict(lambda_=8.0 * dim, maximum_centroids=32, random_state=0)
-online = MiniBatchPDCDPMeans(variant="online", **kwargs)
-epoc = MiniBatchPDCDPMeans(variant="epoc", **kwargs)
-
+model = EPOC(lambda_=8.0 * dim, maximum_centroids=32, random_state=0)
 for batch in batches:
-    online.partial_fit(batch)
-    epoc.partial_fit(batch)
+    model.partial_fit(batch)
 
-assert np.array_equal(online.cluster_centers_, epoc.cluster_centers_)  # bit-identical
-print(len(epoc.cluster_centers_), "clusters")
-labels = epoc.predict(batches[0])
-print(epoc.repair_history_)      # repairs per batch
-print(epoc.certified_history_)   # share of points the drift certificate let EPOC skip
+print(len(model.cluster_centers_), "clusters")
+labels = model.predict(batches[0])
+print(model.repair_history_)      # repairs per batch
+print(model.certified_history_)   # share of points the drift certificate exempted from verification
 ```
 
-`fit(instance, config)` runs a whole sequence of batches and returns the labels after every batch.
+`fit(instance, EPOCConfig(...))` runs a whole sequence of batches and returns the labels after every batch.
 
 ## Diagnostics
 
-`epoc`, `gemm_epoc`, and `speculate_only` record one value per processed batch:
+The model records one value per processed batch:
 
 | Property | Meaning |
 | --- | --- |
 | `repair_history_` | repairs in that batch |
-| `certified_history_` | share of points certified by the a priori drift bound (Prop. 4.12, Cor. 4.13) |
+| `certified_history_` | share of points certified by the a priori drift bound (Prop. 4.12, Cor. 4.17) |
 | `load_history_` | load factor `L = ln(1 + b / min_k n_k)`; the bound needs `L < 1` |
 | `drift_history_` | a priori drift bound; `-1.0` if invalid |
-| `eta_history_` | GEMM rounding bound (`gemm_epoc` only, Lemma 4.16) |
-
-`parallel_online_minibatch_dp_means.validation.run_validation_pass` fits `online`, `epoc`, and `gemm_epoc` on the same batches and reports per-batch agreement.
+| `eta_history_` | GEMM rounding bound (Lemma 4.16); `0.0` without BLAS |
 
 ## Threads
 
-The engines use OpenMP; set `OMP_NUM_THREADS`. For `gemm_epoc` set `OPENBLAS_NUM_THREADS=1` (or `MKL_NUM_THREADS=1`) so BLAS does not compete with OpenMP, as in the paper's experiments.
+EPOC uses OpenMP; set `OMP_NUM_THREADS`. Set `OPENBLAS_NUM_THREADS=1` (or `MKL_NUM_THREADS=1`) so BLAS does not compete with OpenMP, as in the paper's experiments.
 
 ## Tests
 
 ```bash
-uv run pytest tests/                # epoc == online (bit for bit), gemm_epoc == online (rounding), ablation, histories
-uv run python proofs/run_all.py     # numerical checks of the lemmas and propositions of Appendix A
+uv run pytest tests/
 ```
+
+The suite checks EPOC against a plain-NumPy sequential reference (`tests/sequential_reference.py`) to 1e-10, in a regime where no repair fires and in one where many do, and checks the per-batch histories. NumPy rounds differently from the compiled code in the last bit, so these comparisons hold up to rounding.
 
 ## Reproducing the paper
 
-This branch holds the implementation only. The experiments, baselines, logs, and scripts behind every table and figure of the paper are on the [`paper-kdd27`](https://github.com/SamirMoustafa/EPOC/tree/paper-kdd27) branch.
+The `main` branch of this repository holds the GEMM-EPOC implementation only. The [`paper-kdd27`](https://github.com/SamirMoustafa/EPOC/tree/paper-kdd27) branch holds the experiments, baselines, logs, and scripts behind every table and figure of the paper. It also holds the replay-exact engine that is bit-identical to the sequential run, the compiled sequential reference (`cpp/online_solver.cpp`), the NoRepair ablation, the bit-for-bit tests, and the numerical checks of the proofs (`proofs/`).
 
 ## Citation
 
@@ -98,3 +92,7 @@ This branch holds the implementation only. The experiments, baselines, logs, and
   doi       = {10.1145/3862868.3871120}
 }
 ```
+
+## License
+
+MIT. See [LICENSE](https://github.com/SamirMoustafa/EPOC/blob/main/LICENSE).

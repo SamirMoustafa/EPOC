@@ -1,4 +1,4 @@
-"""Build configuration for EPOC (parallel-online-minibatch-dp-means).
+"""Build configuration for EPOC (Exact Parallel Online Clustering).
 
 The C++ extension compiles automatically during install.
 Build flags (OpenMP + GEMM) are resolved by BuildFlags — subclass Backend
@@ -16,13 +16,13 @@ Linux (MKL):
     pkg-config --exists mkl-dynamic-lp64-seq
     uv pip install -e .
     grep mkl build/setup.log
-    ldd parallel_online_minibatch_dp_means/_solver_cpp*.so | grep mkl
+    ldd epoc/_solver_cpp*.so | grep mkl
 
 macOS (Accelerate; brew install libomp for OpenMP):
 
     uv pip install -e .
     grep accelerate build/setup.log
-    otool -L parallel_online_minibatch_dp_means/_solver_cpp*.so | grep Accelerate
+    otool -L epoc/_solver_cpp*.so | grep Accelerate
 """
 
 import os
@@ -141,7 +141,7 @@ class BuildFlags:
     """Resolve OpenMP (required) + first available GEMM backend (optional)."""
 
     # -O3 without -ffast-math: full optimization, IEEE semantics preserved
-    # (required for the bit-exactness guarantee of epoc vs online).
+    # (the rounding bounds of GEMM-EPOC, Lemma 4.16, assume the standard floating-point model).
     BASE = Flags(("-std=c++17", "-O3"), ())
 
     gemm_darwin: tuple[Backend, ...] = (AppleAccelerate(), MklGemm(), OpenBlasGemm(), BlasGemm())
@@ -163,7 +163,7 @@ class BuildFlags:
     @classmethod
     def for_extension(cls) -> tuple[list[str], list[str]]:
         _BUILD_LOG.parent.mkdir(parents=True, exist_ok=True)
-        _BUILD_LOG.write_text(f"parallel-online-minibatch-dp-means build ({sys.platform})\n", encoding="utf-8")
+        _BUILD_LOG.write_text(f"epoc build ({sys.platform})\n", encoding="utf-8")
         omp = OpenMP().probe()
         _log_build(f"OpenMP enabled ({OpenMP.name})")
         flags = cls.BASE + omp + cls._detect_gemm()
@@ -187,8 +187,8 @@ _compile, _link = BuildFlags.for_extension()
 
 ext_modules = [
     Pybind11Extension(
-        "parallel_online_minibatch_dp_means._solver_cpp",
-        ["cpp/module.cpp", "cpp/online_solver.cpp", "cpp/epoc_solver.cpp", "cpp/gemm_epoc_solver.cpp"],
+        "epoc._solver_cpp",
+        ["cpp/module.cpp", "cpp/gemm_epoc_solver.cpp"],
         include_dirs=["cpp"],
         extra_compile_args=_compile,
         extra_link_args=_link,
