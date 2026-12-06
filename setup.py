@@ -1,4 +1,4 @@
-"""Build configuration for parallel-online-minibatch-dp-means.
+"""Build configuration for EPOC (parallel-online-minibatch-dp-means).
 
 The C++ extension compiles automatically during install.
 Build flags (OpenMP + GEMM) are resolved by BuildFlags — subclass Backend
@@ -188,7 +188,7 @@ _compile, _link = BuildFlags.for_extension()
 ext_modules = [
     Pybind11Extension(
         "parallel_online_minibatch_dp_means._solver_cpp",
-        ["cpp/module.cpp", "cpp/online_solver.cpp", "cpp/epoc_solver.cpp", "cpp/gemm_epoc_solver.cpp", "cpp/minibatch_solver.cpp", "cpp/parallel_dp_solver.cpp", "cpp/dace_solver.cpp", "cpp/ddp_nopar_solver.cpp", "cpp/maotai_dpmeans_solver.cpp"],
+        ["cpp/module.cpp", "cpp/online_solver.cpp", "cpp/epoc_solver.cpp", "cpp/gemm_epoc_solver.cpp"],
         include_dirs=["cpp"],
         extra_compile_args=_compile,
         extra_link_args=_link,

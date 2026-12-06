@@ -1,6 +1,6 @@
 /**
  * GEMM-EPOC: GEMM speculation + lazy on-demand prefix verification
- * (docs/parallel-online-minibatch-extension.md SS4.4-SS4.6).
+ * (Sections 4.5-4.7 of the paper).
  *
  * Same certify / verify / repair structure as ``epoc_solver.cpp``, with three
  * relaxations that trade bit-exactness of intermediate arithmetic for speed
@@ -9,19 +9,19 @@
  *   Round 0   : distances via one fp64 BLAS GEMM (||x-c||^2 = ||x||^2 -
  *               2 x.c + ||c||^2, CBLAS when available; naive fallback).
  *               GEMM-rounded distances differ from the naive loop by at most
- *               eta (Lemma 4.5); the certificate threshold is inflated to
+ *               eta (Lemma 4.16); the certificate threshold is inflated to
  *               2*Delta + 4*eta so certified labels remain provably the
- *               sequential online labels (Corollary 4.6).
- *   Step 2    : lazy on-demand prefix centers (Corollary 1.2) — for each
+ *               sequential online labels (Corollary 4.17).
+ *   Step 2    : lazy on-demand prefix centers (Corollary 4.4) — for each
  *               uncertified point i, _prefix_center_at walks the sorted
  *               member list for each cluster up to row i; no prefix-state
- *               matrix is materialised.  O(Kd) commit via Corollary 1.1.
+ *               matrix is materialised.  O(Kd) commit via Corollary 4.3.
  *   Creation  : delayed worst-point search pruned by the drift bound
- *               (Lemma 4.3 / Corollary 4.4), with eta-widened cutoffs to
+ *               (Lemma 4.14 / Corollary 4.15), with eta-widened cutoffs to
  *               absorb GEMM rounding in d0.
  *
  * Centers agree with ``online`` up to floating-point rounding (~1e-13
- * relative); certified labels are exactly the online labels (Cor. 4.6), and
+ * relative); certified labels are exactly the online labels (Cor. 4.17), and
  * uncertified labels are fixed by verification against on-demand prefix states.
  */
 
@@ -74,15 +74,15 @@ public:
 
     // Round 0 — GEMM speculation against the start-of-batch snapshot,
     // yielding labels, margins, nearest snapshot distances d0_i, the worst
-    // nearest squared distance, and the GEMM rounding bound eta (Lemma 4.5).
+    // nearest squared distance, and the GEMM rounding bound eta (Lemma 4.16).
     double worst_sq = 0.0;
     double eta = 0.0;
     _speculate(data, n, labels_buf_, margins_buf_, d0_buf_, worst_sq, eta);
     // D0 conservatively includes eta so the drift bound stays valid under
-    // GEMM-rounded distances (docs SS4.6).
+    // GEMM-rounded distances (Section 4.7).
     const double snapshot_worst = std::sqrt(worst_sq) + eta;
 
-    // A priori uniform drift bound (docs SS4.2); drift < 0 marks "no bound".
+    // A priori uniform drift bound (Prop. 4.12); drift < 0 marks "no bound".
     double drift = -1.0;
     double load = -1.0;
     {
@@ -96,7 +96,7 @@ public:
     drift_history_.push_back(drift);
     eta_history_.push_back(eta);
 
-    // Drift certificate (Corollary 4.2), eta-inflated per Corollary 4.6:
+    // Drift certificate (Corollary 4.13), eta-inflated per Corollary 4.17:
     // margin > 2*Delta + 4*eta guarantees the GEMM argmin equals the exact
     // snapshot argmin AND the exact margin exceeds 2*Delta.
     double certify_threshold = std::numeric_limits<double>::infinity();
@@ -122,7 +122,7 @@ public:
     }
 
     // Build member lists and per-cluster total sums (for the commit).
-    // Corollary 1.1: μ_k^final = (n_k^0 * μ_k^0 + total_sums[k]) / (n_k^0 + m_k).
+    // Corollary 4.3: μ_k^final = (n_k^0 * μ_k^0 + total_sums[k]) / (n_k^0 + m_k).
     // This replaces the full O(bd) prefix scan with O(Kd) state.
     for (int i = 0; i < n; ++i) {
       const int k = static_cast<int>(labels_buf_[i]);
@@ -133,8 +133,8 @@ public:
       }
     }
 
-    // Steps 3-4 — verify + repair until fixpoint (Lemma 3.2).
-    // Skip entirely when all points are certified (Corollary 4.2(1)).
+    // Steps 3-4 — verify + repair until fixpoint (Lemma 4.6).
+    // Skip entirely when all points are certified (Corollary 4.13(1)).
     int repairs = 0;
     if (k_ >= 2 && certified < n) {
       int frontier = 0;
@@ -156,7 +156,7 @@ public:
       }
     }
 
-    // Commit: apply Corollary 1.1 (O(Kd), no prefix states needed).
+    // Commit: apply Corollary 4.3 (O(Kd), no prefix states needed).
     for (int k = 0; k < k_; ++k) {
       const double m_k = static_cast<double>(members_buf_[k].size());
       const double n_new = counts_[k] + m_k;
@@ -223,8 +223,8 @@ private:
     initialized_ = true;
   }
 
-  /** Delayed creation with drift pruning (docs SS4.5, Lemma 4.3 / Cor. 4.4),
-   * eta-widened to absorb GEMM rounding in d0 (docs SS4.6):
+  /** Delayed creation with drift pruning (Cor. 4.15, Lemma 4.14 / Cor. 4.15),
+   * eta-widened to absorb GEMM rounding in d0 (Section 4.7):
    *   - skip the scan when K hit the cap or (D0 + Delta)^2 <= lambda
    *     (snapshot_worst already upper-bounds the exact D0 by construction);
    *   - otherwise the worst point lies among {i : d0_i >= D0 - 2*Delta - 3*eta};
@@ -316,8 +316,8 @@ private:
 
   /** Round 0 speculation. Fills caller-owned output buffers (no allocation).
    * When CBLAS is available, squared distances come from one BLAS GEMM via
-   * ||x-c||^2 = ||x||^2 - 2 x.c + ||c||^2 (docs SS4.6); otherwise the naive
-   * loop is used. Sets worst_sq and eta (Lemma 4.5; eta = 0 on naive path).
+   * ||x-c||^2 = ||x||^2 - 2 x.c + ||c||^2 (Section 4.7); otherwise the naive
+   * loop is used. Sets worst_sq and eta (Lemma 4.16; eta = 0 on naive path).
    * Scratch GEMM buffers (gram_, xnorm2_, cnorm2_) are member-owned and
    * resized here; they are mutable because _speculate is logically read-only
    * from the clustering state's perspective.
@@ -452,7 +452,7 @@ private:
   }
 
   /** Lazy earliest-mismatch scan: verifies uncertified points using on-demand
-   * prefix states (Stage 2 / §A of extension doc). */
+   * prefix states (Section 4.7 of the paper). */
   int _earliest_mismatch_lazy(const double *data, int n, const std::vector<std::int64_t> &labels, const std::vector<double> &margins, double certify_threshold, const std::vector<std::vector<int>> &members, int frontier, int &mismatch_row) const {
     (void)members; // uses members_buf_ indirectly via _verify_label_lazy
     mismatch_row = -1;
@@ -489,7 +489,7 @@ private:
   std::vector<double> margins_buf_;
   std::vector<double> d0_buf_;
   std::vector<std::vector<int>> members_buf_;
-  // Per-cluster total sums of assigned points (for the commit, Corollary 1.1).
+  // Per-cluster total sums of assigned points (for the commit, Corollary 4.3).
   // O(Kd) memory; replaces the O(bd) prefix-state matrix of the old scan path.
   std::vector<std::vector<double>> total_sums_buf_;
   // GEMM scratch (mutable so _speculate can stay logically const).

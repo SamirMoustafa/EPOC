@@ -1,41 +1,41 @@
 /**
  * EPOC (Exact Parallel Online Clustering) MiniBatch PDC-DP-Means — exact path.
  *
- * EPOC (docs/parallel-online-minibatch-extension.md SS3).
+ * EPOC (Sections 4.3-4.4 of the paper).
  * Standalone engine — bit-identical to the ``online`` sequential solver.
  *
  * Parallel structure per batch:
  *   Round 0   : speculative labels against snapshot centers (OpenMP over
  *               points), tracking each point's snapshot margin (second-nearest
  *               minus nearest distance) as a byproduct.
- *   Certify   : the a priori drift bound of docs SS4.2 (Delta = D0*L/(1-L)
+ *   Certify   : the a priori drift bound of Prop. 4.12 (Delta = D0*L/(1-L)
  *               when L = ln(1 + b/min_k n_k^0) < 1) certifies every point
  *               whose margin exceeds 2*Delta; certified points are excluded
- *               from verification (Corollary 4.2 — their speculated labels
+ *               from verification (Corollary 4.13 — their speculated labels
  *               are provably the sequential online labels).
- *   Step 2    : per-cluster prefix replay (OpenMP over clusters, Corollary 1.2).
+ *   Step 2    : per-cluster prefix replay (OpenMP over clusters, Corollary 4.4).
  *   Steps 3-4 : earliest-mismatch verification over uncertified points only
  *               (OpenMP over points, running per-cluster cursors instead of a
  *               binary search per point); each repair then replays only the
  *               suffixes of the two clusters touched by the corrected label —
  *               positions before the earliest mismatch never change
- *               (Lemma 3.2), so no full rebuild is needed.
+ *               (Lemma 4.6), so no full rebuild is needed.
  *   Creation  : delayed worst-point search on post-update centers, pruned by
- *               the same drift bound (docs SS4.5): every post-update nearest
+ *               the same drift bound (Cor. 4.15): every post-update nearest
  *               distance lies within Delta of the snapshot distance d0_i from
- *               Round 0 (Lemma 4.3), so the argmax lives in the candidate set
+ *               Round 0 (Lemma 4.14), so the argmax lives in the candidate set
  *               {i : d0_i >= D0 - 2*Delta} and the whole scan is skipped when
- *               (D0 + Delta)^2 <= lambda or K has hit the cap (Corollary 4.4)
+ *               (D0 + Delta)^2 <= lambda or K has hit the cap (Corollary 4.15)
  *               — same result, bit-identical centers.
  *
  * Bit-exactness with ``online`` (Remark 3.5) is preserved: prefix states are
  * replayed with the identical iterative update and identical smallest-index
  * argmin tie-breaking; cluster counts stay exact integers in doubles, so the
  * suffix replays produce the same floating-point sequence as a full replay.
- * Certified pruning never changes any label (Corollary 4.2); the drift bound
+ * Certified pruning never changes any label (Corollary 4.13); the drift bound
  * is inflated by (1 + 1e-9) as floating-point defense in depth.
  *
- * Instrumentation (docs SS6.2): per processed batch, the number of repairs is
+ * Instrumentation (Section 5): per processed batch, the number of repairs is
  * exposed as ``repair_history_`` and the certified fraction as
  * ``certified_history_``.
  */
@@ -85,9 +85,9 @@ public:
     // points), tracking each point's snapshot margin and nearest snapshot
     // distance d0_i (for the drift certificate and creation pruning).
     auto [labels, margins, d0, worst_sq] = _speculate(data, n);
-    const double snapshot_worst = std::sqrt(worst_sq); // D0 of docs SS4.2
+    const double snapshot_worst = std::sqrt(worst_sq); // D0 of Prop. 4.12
 
-    // A priori uniform drift bound (docs SS4.2): Delta = D0 * L / (1 - L),
+    // A priori uniform drift bound (Prop. 4.12): Delta = D0 * L / (1 - L),
     // valid when L = ln(1 + b / min_k n_k^0) < 1; drift < 0 marks "no bound".
     double drift = -1.0;
     double load = -1.0;
@@ -101,7 +101,7 @@ public:
     load_history_.push_back(load);
     drift_history_.push_back(drift);
 
-    // Drift certificate (Corollary 4.2): every point whose snapshot margin
+    // Drift certificate (Corollary 4.13): every point whose snapshot margin
     // exceeds 2*Delta provably keeps its speculated label in the sequential
     // online run, so verification may skip it. When no bound is valid the
     // threshold stays +inf and nothing is certified — full verification runs,
@@ -126,11 +126,11 @@ public:
       members[labels[i]].push_back(i);
     }
 
-    // Step 2 — per-cluster prefix replay, parallel over clusters (Corollary 1.2).
+    // Step 2 — per-cluster prefix replay, parallel over clusters (Corollary 4.4).
     _replay_all_clusters(data, n, members, states, final_counts);
 
-    // Steps 3-4 — verify + repair until fixpoint (Lemma 3.2: frontier only
-    // moves forward), skipping certified points (Corollary 4.2).
+    // Steps 3-4 — verify + repair until fixpoint (Lemma 4.6: frontier only
+    // moves forward), skipping certified points (Corollary 4.13).
     // When verify_and_repair_ is false (speculate-only ablation), commit the
     // Round-0 labels after replay and skip verification entirely.
     int repairs = 0;
@@ -216,9 +216,9 @@ private:
     initialized_ = true;
   }
 
-  /** Delayed creation with drift pruning (docs SS4.5, Lemma 4.3 / Cor. 4.4).
+  /** Delayed creation with drift pruning (Cor. 4.15, Lemma 4.14 / Cor. 4.15).
    *
-   * Every post-update center stays within Delta of its snapshot (Prop. 4.1),
+   * Every post-update center stays within Delta of its snapshot (Prop. 4.12),
    * so each point's post-update nearest distance lies in [d0_i - Delta,
    * d0_i + Delta]. Hence:
    *   (i)  if K hit the cap, or (D0 + Delta)^2 <= lambda, no creation can
@@ -315,12 +315,12 @@ private:
 
   /** Round 0 speculation that also yields the drift-certificate inputs:
    *  per-point snapshot margins (second-nearest minus nearest distance, +inf
-   *  when k_ == 1) and the worst nearest squared distance (D0^2 in docs SS4.2).
+   *  when k_ == 1) and the worst nearest squared distance (D0^2 in Prop. 4.12).
    *  Best-label selection is bit-identical to _nearest_one (strict <, so the
    *  smallest index wins ties). */
   /** Round 0: labels, snapshot margins, nearest snapshot distances d0_i, and
    *  the worst nearest squared distance (D0^2). d0 feeds creation pruning
-   *  (docs SS4.5); margins feed the drift certificate (Corollary 4.2). */
+   *  (Cor. 4.15); margins feed the drift certificate (Corollary 4.13). */
   std::tuple<std::vector<std::int64_t>, std::vector<double>, std::vector<double>, double> _speculate(const double *data, int n) const {
     std::vector<double> margins(static_cast<std::size_t>(n), std::numeric_limits<double>::infinity());
     std::vector<double> d0(static_cast<std::size_t>(n));
@@ -382,7 +382,7 @@ private:
     final_count = count;
   }
 
-  /** Step 2: full prefix reconstruction, parallel over clusters (Corollary 1.2). */
+  /** Step 2: full prefix reconstruction, parallel over clusters (Corollary 4.4). */
   void _replay_all_clusters(const double *data, int n, const std::vector<std::vector<int>> &members, std::vector<std::vector<double>> &states, std::vector<double> &final_counts) const {
 #pragma omp parallel for if (use_parallel(n) && k_ >= 2) schedule(static)
     for (int k = 0; k < k_; ++k) {
@@ -436,7 +436,7 @@ private:
   }
 
   /** Step 3: earliest mismatch among uncertified rows (margin <= threshold).
-   *  Certified rows are provably correct (Corollary 4.2) and are skipped;
+   *  Certified rows are provably correct (Corollary 4.13) and are skipped;
    *  their cursors are still advanced so the prefix states stay aligned. */
   int _earliest_mismatch(const double *data, int n, const std::vector<std::int64_t> &labels, const std::vector<double> &margins, double certify_threshold, const std::vector<std::vector<int>> &members, const std::vector<std::vector<double>> &states, int frontier, int &mismatch_row) const {
     mismatch_row = -1;

@@ -1,8 +1,9 @@
-"""Validation helpers for Q1 exactness, floating-point gap, and certificate
-statistics.
+"""Validation helpers: exactness of EPOC and GEMM-EPOC against the sequential
+Online reference, floating-point gap, and certificate statistics.
 
-Used by ``scripts/benchmark.py`` after the timing loop to produce the second summary
-table (exactness + certificate) without affecting the 50 timing repeats.
+``run_validation_pass`` fits ``online``, ``epoc``, and ``gemm_epoc`` on the same
+batches and reports per-batch agreement, so a run can be checked without
+affecting any timing loop.
 """
 
 from __future__ import annotations

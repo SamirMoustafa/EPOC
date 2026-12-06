@@ -1,19 +1,18 @@
-"""Equivalence tests for MiniBatch PDC-DP-Means variants.
+"""Equivalence tests for the EPOC variants.
 
-- ``epoc`` must match ``online`` (extension correctness).
-- ``minibatch`` must match pip ``MiniBatchDPMeans`` (Dinari Algorithm 5 regression).
+- ``epoc`` must match ``online`` bit for bit (extension correctness).
+- ``gemm_epoc`` must match ``online`` up to floating-point rounding.
+- ``speculate_only`` (NoRepair) matches only when no repair fires.
 """
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
-from pdc_dp_means import MiniBatchDPMeans
 
 from parallel_online_minibatch_dp_means.solver import MiniBatchPDCDPMeans
 
 SEED = 42
-MAX_ITER = 400
 PDC_MAX_CENTROIDS = 512
 
 LAMBDAS = [0.01, 1.0, 2.0]
@@ -77,22 +76,6 @@ def test_gemm_epoc_matches_online(dim: int, lambda_: float, n_samples: int, batc
         online.partial_fit(batch)
         relaxed.partial_fit(batch)
     _assert_centers_equivalent(features, relaxed.cluster_centers_, online.cluster_centers_)
-
-
-@pytest.mark.parametrize("batch_size", MINIBATCH_SIZES)
-@pytest.mark.parametrize("n_samples", N_SAMPLES)
-@pytest.mark.parametrize("lambda_", LAMBDAS)
-@pytest.mark.parametrize("dim", DIMS)
-def test_minibatch_matches_pip_reference_codebook(dim: int, lambda_: float, n_samples: int, batch_size: int) -> None:
-    features = _features(n_samples, dim)
-    batches = [features[i : i + batch_size] for i in range(0, len(features), batch_size)]
-    init = features[0:1]
-    reference = MiniBatchDPMeans(n_clusters=1, init=init, n_init=1, max_iter=MAX_ITER, batch_size=batch_size, delta=lambda_, random_state=SEED)
-    model = MiniBatchPDCDPMeans(lambda_=lambda_, maximum_centroids=PDC_MAX_CENTROIDS, random_state=SEED, _start_index=0, variant="minibatch")
-    for batch in batches:
-        reference.partial_fit(batch)
-        model.partial_fit(batch)
-    _assert_centers_equivalent(features, model.cluster_centers_, reference.cluster_centers_)
 
 
 def test_speculate_only_matches_epoc_when_zero_repairs() -> None:

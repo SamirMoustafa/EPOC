@@ -3,10 +3,9 @@
 Usage:  python3 proofs/run_all.py
 Exit code is non-zero if any script fails.
 
-Scripts mirror the appendix proofs in docs/manuscript/9.appendix.tex
-(labels with Appendix~\\ref{app:proof-*}).  Results whose proofs are
-immediate in 5.methodology.tex (cor:reduction, cor:prefix, thm:batch,
-cor:creation-pruning, cor:gemm-cert) have no scripts here.
+Scripts mirror the proofs in Appendix A of the paper (map in
+proofs/README.md).  Results whose proofs are immediate in Section 4
+(Corollaries 4.3, 4.4, 4.15, 4.17 and Theorem 4.7) have no scripts here.
 """
 
 import importlib.util

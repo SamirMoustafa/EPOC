@@ -3,7 +3,7 @@
  *
  * Sequential assign-then-update within each batch (MacQueen 1967 lineage),
  * Dinari (2022) delayed cluster creation at batch boundaries.
- * See docs/parallel-online-minibatch-extension.md §1.3.
+ * See Section 4.1 of the paper (EPOC: Exact Parallel Online Clustering, KDD 2027).
  */
 
 #include <algorithm>

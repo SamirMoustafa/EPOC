@@ -1,4 +1,4 @@
-/** Shared GEMM distance kernels (||x-c||^2 via one cblas_dgemm; docs SS4.6). */
+/** Shared GEMM distance kernels (||x-c||^2 via one cblas_dgemm; Section 4.7). */
 
 #pragma once
 
@@ -15,7 +15,7 @@
 #ifdef HAS_CBLAS
 
 inline double row_squared_norms(const double *data, int n, int d, double *out) {
-  // Squared norms; their max feeds the rounding bound eta (Lemma 4.5).
+  // Squared norms; their max feeds the rounding bound eta (Lemma 4.16).
   double max_sq = 0.0;
 #  pragma omp parallel for if (use_parallel(n)) reduction(max : max_sq) schedule(static)
   for (int i = 0; i < n; ++i) {
@@ -50,7 +50,7 @@ inline void gemm_data_centers_transposed(const double *data, int n, int d, const
 }
 
 inline double gemm_distance_eta(int d, double max_xnorm2, double max_cnorm2) {
-  // Lemma 4.5: |computed sq - exact sq| <= eta_sq = C_g * d * eps * M^2
+  // Lemma 4.16: |computed sq - exact sq| <= eta_sq = C_g * d * eps * M^2
   // with M^2 = max squared norm and generous constant C_g = 8 (the sharp
   // bound is ~4*(d+2)*eps*M^2). Distance error: |sqrt a - sqrt b| <=
   // sqrt(|a - b|), hence eta = sqrt(eta_sq).
